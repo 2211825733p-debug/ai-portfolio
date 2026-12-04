@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getIndexedDocCount } from "@/lib/rag";
+import { getRateLimitBackend } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export async function GET() {
     {
       status: "ok" as const,
       mode,
+      rateLimit: getRateLimitBackend(),
       indexedDocs: getIndexedDocCount(),
       timestamp: new Date().toISOString(),
     },

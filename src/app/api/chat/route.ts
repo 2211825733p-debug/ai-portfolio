@@ -31,7 +31,6 @@ const llmEnvSchema = z.object({
   LLM_MODEL: z.string().trim().optional(),
 });
 
-const RATE_LIMIT_PER_MINUTE = 12;
 const UPSTREAM_TIMEOUT_MS = 25_000;
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const DEFAULT_MODEL = "gpt-4o-mini";
@@ -135,30 +134,27 @@ function buildFallbackAnswer(prompt: string, chunks: RetrievedChunk[]): string {
 export async function POST(request: Request) {
   const startedAt = Date.now();
 
-  // 1. 按 IP 滑动窗口限流（12 req/min）
-  const clientIp = getClientIp(request);
-  const rateLimit = checkRateLimit(`chat:${clientIp}`, {
-    limit: RATE_LIMIT_PER_MINUTE,
-    windowMs: 60_000,
-  });
+  // 1. 按 IP 滑动窗口限流（Upstash Redis 优先，异常/未配置自动降级内存限流）
+  const rateLimit = await checkRateLimit(getClientIp(request));
 
   const rateLimitHeaders: Record<string, string> = {
     "X-RateLimit-Limit": String(rateLimit.limit),
     "X-RateLimit-Remaining": String(rateLimit.remaining),
-    "X-RateLimit-Reset": String(rateLimit.resetAt),
+    "X-RateLimit-Reset": String(Math.ceil(rateLimit.reset / 1000)),
+    "X-RateLimit-Backend": rateLimit.backend,
   };
 
   if (!rateLimit.allowed) {
     return NextResponse.json(
       {
-        error: `请求过于频繁，请在 ${rateLimit.retryAfterSec} 秒后重试。`,
-        retryAfterSec: rateLimit.retryAfterSec,
+        error: `请求过于频繁，请在 ${rateLimit.retryAfter} 秒后重试。`,
+        retryAfterSec: rateLimit.retryAfter,
       },
       {
         status: 429,
         headers: {
           ...rateLimitHeaders,
-          "Retry-After": String(rateLimit.retryAfterSec),
+          "Retry-After": String(rateLimit.retryAfter),
           "Cache-Control": "no-store",
         },
       }

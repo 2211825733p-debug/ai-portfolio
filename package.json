@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@shikijs/rehype": "^4.6.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "next": "16.5.0",

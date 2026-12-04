@@ -1,107 +1,214 @@
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
+
 /**
- * 轻量内存滑动窗口限流器（按 IP 统计请求频率）
- *
- * 生产环境替换说明：
- * 当前实现适用于本地开发与单实例部署。多实例或 Serverless 生产环境可直接将
- * `checkRateLimit` 内部存储无缝替换为 Upstash Redis（`@upstash/ratelimit` +
- * `@upstash/redis`）的 `Ratelimit.slidingWindow(limit, "60 s")`，对外保持相同的
- * `RateLimitResult` 返回签名，调用方 API 路由无需改动。
+ * 分布式限流 + 本地/故障自动降级模块
+ * - 生产优先：配置 UPSTASH_REDIS_REST_URL 与 UPSTASH_REDIS_REST_TOKEN 时，
+ *   使用 Upstash Redis REST 滑动窗口 + ephemeralCache 本地拦截热流量。
+ * - 双层降级：未配置环境变量，或运行时 Upstash 网络异常/超时，均自动无感回退至
+ *   进程内滑动窗口限流（含过期条目清理），确保 /api/chat 不会因限流层故障返回 500。
  */
 
-export interface RateLimitOptions {
-  /** 时间窗口内允许的最大请求次数，默认 20 次 */
-  limit?: number;
-  /** 滑动窗口时长（毫秒），默认 60_000ms（1 分钟） */
-  windowMs?: number;
-}
+export const RATE_LIMIT_MAX_REQUESTS = 12;
+export const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_WINDOW_DURATION = "1 m" as const;
+const RATE_LIMIT_PREFIX = "site:ratelimit:chat";
+
+const MAX_TRACKED_KEYS = 2_000;
+const MAX_IDENTIFIER_LENGTH = 64;
+
+export type RateLimitBackend = "upstash" | "memory";
 
 export interface RateLimitResult {
   allowed: boolean;
   limit: number;
   remaining: number;
-  /** 窗口重置时间戳（Unix 秒） */
-  resetAt: number;
-  /** 若被限流，建议重试等待秒数 */
-  retryAfterSec: number;
+  /** 窗口重置时间戳（Unix 毫秒，与 @upstash/ratelimit 的 reset 单位保持一致） */
+  reset: number;
+  /** 距窗口重置的向上取整秒数（至少为 1） */
+  retryAfter: number;
+  backend: RateLimitBackend;
 }
 
-const DEFAULT_LIMIT = 20;
-const DEFAULT_WINDOW_MS = 60_000;
-const MAX_TRACKED_KEYS = 2_000;
+/** 进程内滑动窗口存储：key -> 请求时间戳数组（Unix 毫秒） */
+const memoryStore = new Map<string, number[]>();
 
-/** key -> 请求时间戳数组（毫秒） */
-const requestStore = new Map<string, number[]>();
+/** 模块级 Upstash Ratelimit 单例与本地热请求缓存 */
+let upstashRatelimitSingleton: Ratelimit | null = null;
+const ephemeralCache = new Map<string, number>();
 
-function pruneStaleKeys(now: number, windowMs: number) {
-  if (requestStore.size <= MAX_TRACKED_KEYS) {
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) {
+    return null;
+  }
+  return { url, token };
+}
+
+function getOrCreateUpstashRatelimit(): Ratelimit | null {
+  const config = getUpstashConfig();
+  if (!config) {
+    return null;
+  }
+
+  if (!upstashRatelimitSingleton) {
+    const redis = new Redis({
+      url: config.url,
+      token: config.token,
+    });
+
+    upstashRatelimitSingleton = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(
+        RATE_LIMIT_MAX_REQUESTS,
+        RATE_LIMIT_WINDOW_DURATION
+      ),
+      prefix: RATE_LIMIT_PREFIX,
+      ephemeralCache,
+    });
+  }
+
+  return upstashRatelimitSingleton;
+}
+
+/**
+ * 清洗客户端标识，限制长度与字符集，防止异常 header 污染 Redis key
+ */
+function sanitizeIdentifier(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .replace(/[^0-9a-fA-F.:_-]/g, "")
+    .slice(0, MAX_IDENTIFIER_LENGTH);
+  return cleaned || "anonymous";
+}
+
+function pruneStaleMemoryKeys(now: number) {
+  if (memoryStore.size <= MAX_TRACKED_KEYS) {
     return;
   }
 
-  const cutoff = now - windowMs;
-  for (const [key, timestamps] of requestStore.entries()) {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  for (const [key, timestamps] of memoryStore.entries()) {
     const active = timestamps.filter((ts) => ts > cutoff);
     if (active.length === 0) {
-      requestStore.delete(key);
+      memoryStore.delete(key);
     } else {
-      requestStore.set(key, active);
+      memoryStore.set(key, active);
     }
   }
 }
 
-export function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) return first;
-  }
-
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
-  return "127.0.0.1";
-}
-
-export function checkRateLimit(
-  identifier: string,
-  options: RateLimitOptions = {}
-): RateLimitResult {
-  const limit = options.limit ?? DEFAULT_LIMIT;
-  const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
+function checkMemoryRateLimit(safeKey: string): RateLimitResult {
   const now = Date.now();
-  const windowStart = now - windowMs;
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
 
-  pruneStaleKeys(now, windowMs);
+  pruneStaleMemoryKeys(now);
 
-  const history = requestStore.get(identifier) ?? [];
+  const history = memoryStore.get(safeKey) ?? [];
   const activeTimestamps = history.filter((ts) => ts > windowStart);
 
-  if (activeTimestamps.length >= limit) {
+  if (activeTimestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
     const oldest = activeTimestamps[0] ?? now;
-    const resetMs = oldest + windowMs;
-    const retryAfterSec = Math.max(1, Math.ceil((resetMs - now) / 1000));
+    const reset = oldest + RATE_LIMIT_WINDOW_MS;
+    const retryAfter = Math.max(1, Math.ceil((reset - now) / 1000));
 
-    requestStore.set(identifier, activeTimestamps);
+    memoryStore.set(safeKey, activeTimestamps);
 
     return {
       allowed: false,
-      limit,
+      limit: RATE_LIMIT_MAX_REQUESTS,
       remaining: 0,
-      resetAt: Math.ceil(resetMs / 1000),
-      retryAfterSec,
+      reset,
+      retryAfter,
+      backend: "memory",
     };
   }
 
   activeTimestamps.push(now);
-  requestStore.set(identifier, activeTimestamps);
+  memoryStore.set(safeKey, activeTimestamps);
 
   const oldest = activeTimestamps[0] ?? now;
-  const resetMs = oldest + windowMs;
+  const reset = oldest + RATE_LIMIT_WINDOW_MS;
+  const retryAfter = Math.max(1, Math.ceil((reset - now) / 1000));
 
   return {
     allowed: true,
-    limit,
-    remaining: Math.max(0, limit - activeTimestamps.length),
-    resetAt: Math.ceil(resetMs / 1000),
-    retryAfterSec: 0,
+    limit: RATE_LIMIT_MAX_REQUESTS,
+    remaining: Math.max(0, RATE_LIMIT_MAX_REQUESTS - activeTimestamps.length),
+    reset,
+    retryAfter,
+    backend: "memory",
   };
+}
+
+/**
+ * 提取并清洗客户端 IP：优先 x-forwarded-for 首个有效值，其次 x-real-ip，缺失回退为 "anonymous"
+ */
+export function getClientIp(request: Request): string {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    for (const part of forwardedFor.split(",")) {
+      const candidate = sanitizeIdentifier(part);
+      if (candidate !== "anonymous") {
+        return candidate;
+      }
+    }
+  }
+
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) {
+    const candidate = sanitizeIdentifier(realIp);
+    if (candidate !== "anonymous") {
+      return candidate;
+    }
+  }
+
+  return "anonymous";
+}
+
+/**
+ * 返回当前配置启用的限流后端类型（绝不泄露任何 URL 或密钥）
+ */
+export function getRateLimitBackend(): RateLimitBackend {
+  return getUpstashConfig() ? "upstash" : "memory";
+}
+
+/**
+ * 执行异步滑动窗口限流检查（Upstash Redis 优先，配置缺失或运行异常自动降级至内存限流）
+ */
+export async function checkRateLimit(
+  identifier: string
+): Promise<RateLimitResult> {
+  const safeKey = sanitizeIdentifier(identifier);
+  const ratelimit = getOrCreateUpstashRatelimit();
+
+  if (!ratelimit) {
+    return checkMemoryRateLimit(safeKey);
+  }
+
+  try {
+    const result = await ratelimit.limit(safeKey);
+    const now = Date.now();
+    const reset =
+      typeof result.reset === "number" && Number.isFinite(result.reset)
+        ? result.reset
+        : now + RATE_LIMIT_WINDOW_MS;
+    const retryAfter = Math.max(1, Math.ceil((reset - now) / 1000));
+
+    return {
+      allowed: result.success,
+      limit: result.limit,
+      remaining: Math.max(0, result.remaining),
+      reset,
+      retryAfter,
+      backend: "upstash",
+    };
+  } catch {
+    // 仅输出简短告警，严禁打印 URL、Token 或原始异常中的请求头信息
+    console.warn(
+      "[rate-limit] Upstash Redis unavailable; falling back to in-memory sliding window."
+    );
+    return checkMemoryRateLimit(safeKey);
+  }
 }

@@ -15,43 +15,48 @@ interface SkillGroup {
   items: readonly string[];
 }
 
+// 核心技能分组（严禁进度条/百分比/星级；按 AI 全栈与 AI 应用真实 JD 维度对齐）
 const SKILL_GROUPS: readonly SkillGroup[] = [
   {
     category: "前端与交互工程",
     items: [
       "TypeScript",
       "React / Next.js App Router",
+      "Vue 3 / Vite",
       "Tailwind CSS",
-      "SSE 流式渲染",
-      "Markdown 渲染管线",
+      "SSE 流式渲染与中断控制",
+      "Markdown / DOMPurify 安全渲染",
     ],
   },
   {
     category: "后端与数据层",
     items: [
-      "Node.js / Route Handlers",
       "Python / FastAPI",
-      "REST API 与 Webhook 设计",
-      "PostgreSQL / pgvector",
-      "Zod 校验与限流",
+      "Node.js / Route Handlers",
+      "SQLAlchemy 2.0 / MySQL / PostgreSQL (pgvector)",
+      "Upstash Redis 分布式限流",
+      "RBAC / JWT 实时撤销与悲观行锁",
+      "Zod / Pydantic 校验",
     ],
   },
   {
     category: "AI 应用与 Agent 工程",
     items: [
-      "RAG 检索与引用溯源",
+      "LangGraph 工具编排与两阶段 Nonce 确认门控",
+      "RAG 混合检索与引用溯源（ChromaDB / pgvector）",
       "Function Calling / JSON Schema 结构化输出",
-      "Dify / Coze / n8n 混合编排",
-      "模型延迟与准确率评测",
+      "Dify / n8n 混合编排",
+      "模型延迟与准确率回归评测",
     ],
   },
   {
     category: "工程与部署",
     items: [
-      "Git",
-      "Docker 基础",
-      "Cloudflare Pages / Vercel 边缘部署",
-      "Linux / VPS 基础运维",
+      "Git / GitHub Actions CI 全栈冒烟",
+      "Docker / Docker Compose",
+      "Nginx SSE 代理配置",
+      "Vercel / Cloudflare 边缘部署",
+      "pytest 并发与安全回归测试",
     ],
   },
 ] as const;
@@ -138,8 +143,15 @@ export default function HirePage() {
           </span>
         </div>
 
+        {/* 姓名与目标岗位分两行排布，避免宽屏下中文岗位名在词中生硬断行 */}
         <h1 className="mt-3 text-[32px] leading-[1.18] sm:text-[40px]">
-          {siteConfig.author.name} · {siteConfig.hire.targetRole}
+          <span className="block">{siteConfig.author.name}</span>
+          <span
+            className="mt-1 block text-[22px] leading-[1.3] sm:text-[26px]"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            {siteConfig.hire.targetRole}
+          </span>
         </h1>
 
         <p

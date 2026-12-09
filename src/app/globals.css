@@ -135,12 +135,14 @@ html[data-theme="dark"] {
     color: var(--text-primary);
   }
 
+  /* 关闭等宽字体连字，保证 SQL 的 <=>、->、!== 等符号按原始 ASCII 准确显示 */
   code,
   pre,
   kbd,
   samp {
     font-family: var(--font-stack-mono);
     font-variant-numeric: tabular-nums;
+    font-variant-ligatures: none;
   }
 
   ::selection {
@@ -520,6 +522,7 @@ html[data-theme="dark"] {
   margin-block: 2em;
 }
 
+/* 行内代码短标识符保持完整不从连字符处折断，超长路径仍允许换行避免撑破容器 */
 .prose :not(pre) > code {
   background-color: var(--bg-code);
   border: 1px solid var(--border-subtle);
@@ -527,6 +530,8 @@ html[data-theme="dark"] {
   padding: 0.12em 0.38em;
   font-size: 0.86em;
   color: var(--text-primary);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 /* DeepSeek 风格代码块容器与顶栏 */

@@ -12,7 +12,7 @@ stack:
 metric: 首字延迟 P50 420ms · 引用命中率 94.2% · 中断无效 Token < 3%
 featured: true
 repoUrl: https://github.com/2211825733p-debug/stream-rag-workspace
-order: 1
+order: 2
 ---
 
 ## 1. 业务目标与约束

@@ -10,9 +10,9 @@ stack:
   - Webhook
   - JSON Schema
 metric: 日均处理 1,800+ 事件 · 结构化入库成功率 99.1% · 人工复核耗时 -76%
-featured: true
+featured: false
 repoUrl: https://github.com/2211825733p-debug/webhook-agent-pipeline
-order: 2
+order: 3
 ---
 
 ## 1. 业务目标与约束

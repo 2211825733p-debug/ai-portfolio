@@ -12,7 +12,7 @@ stack:
 metric: 并发回放 200 用例耗时 38s · 100% 覆盖 Schema/TTFT/成本基线
 featured: false
 repoUrl: https://github.com/2211825733p-debug/prompt-eval-runner
-order: 3
+order: 4
 ---
 
 ## 1. 业务目标与约束

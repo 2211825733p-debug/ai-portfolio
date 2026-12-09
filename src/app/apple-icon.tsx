@@ -44,7 +44,7 @@ export default function AppleIcon() {
             lineHeight: 1,
           }}
         >
-          LS
+          PH
         </span>
       </div>
     ),

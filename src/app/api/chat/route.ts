@@ -127,6 +127,7 @@ function buildSystemPrompt(chunks: RetrievedChunk[]): string {
     `- 目标岗位：${siteConfig.hire.targetRole}`,
     `- 求职状态：${siteConfig.hire.status}（${siteConfig.hire.availability}）`,
     `- 意向城市：${siteConfig.hire.cities.join(" / ")}`,
+    `- 教育背景：${siteConfig.hire.education}`,
     `- 联系邮箱：${siteConfig.author.email}`,
     `- 简介：${siteConfig.author.bio}`,
     "",

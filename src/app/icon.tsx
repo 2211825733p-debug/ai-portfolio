@@ -40,7 +40,7 @@ export default function Icon() {
             backgroundColor: "#5B7BFF",
           }}
         />
-        LS
+        PH
       </div>
     ),
     { ...size }

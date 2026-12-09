@@ -45,7 +45,7 @@ const ARCHITECTURE_SPECS = [
   {
     label: "流式接口与限流",
     detail:
-      "Web Standard ReadableStream + AbortSignal 中断透传 + 内存滑动窗口限流（支持配置 Upstash Redis 零改代码切换分布式限流）",
+      "Web Standard ReadableStream + AbortSignal 中断透传 + DeepSeek 真流式问答与 Upstash Redis 分布式限流（故障自动降级为进程内存滑动窗口）",
   },
 ] as const;
 
@@ -101,7 +101,7 @@ export default function AboutPage() {
             <strong style={{ color: "var(--text-primary)" }}>
               流式 Web 交互与服务降级
             </strong>
-            ：Next.js / Vue 3 前端 SSE 增量渲染与 XSS 过滤，服务端严格做 Zod / Pydantic 校验、AbortSignal 端到端中断透传，以及内存限流 + 可选 Upstash Redis 分布式升级。
+            ：Next.js / Vue 3 前端 SSE 增量渲染与 XSS 过滤，服务端严格做 Zod / Pydantic 校验、AbortSignal 端到端中断透传，以及 Upstash Redis 分布式限流与内存双层故障降级。
           </li>
         </ul>
       </section>

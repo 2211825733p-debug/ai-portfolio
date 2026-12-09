@@ -232,6 +232,14 @@ const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
       "基于 Web Standard ReadableStream + AbortSignal 实现 DeepSeek 真流式站内 RAG 问答与故障自动降级，接入 Upstash Redis 跨实例分布式限流与内存双层兜底（通过 X-RateLimit-Backend 与 /api/health 实时可观测），并配套 11 项 Node 原生自动化测试与 GitHub Actions CI。",
     ],
   },
+  {
+    period: "2025.09 – 2028.06",
+    title: "广西外国语学院",
+    organization: "计算机应用技术 · 专科（普通全日制在读）",
+    highlights: [
+      "系统学习计算机基础与前后端工程实践，课余独立落地 AI Agent 安全门控与全栈流式 RAG 生产项目。",
+    ],
+  },
 ] as const;
 
 export default function HirePage() {
@@ -464,13 +472,13 @@ export default function HirePage() {
             className="text-[16px] font-semibold tracking-tight"
             style={{ color: "var(--text-primary)" }}
           >
-            工程实践经历
+            工程实践与教育背景
           </h2>
           <span
             className="font-meta text-[11.5px]"
             style={{ color: "var(--text-muted)" }}
           >
-            Timeline
+            Experience &amp; Education
           </span>
         </div>
 

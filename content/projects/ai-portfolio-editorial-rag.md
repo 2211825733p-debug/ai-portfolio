@@ -1,6 +1,6 @@
 ---
 title: AI Portfolio & Ask AI · 个人技术站与站内流式问答系统
-summary: 基于 Next.js 16 App Router 与 Tailwind CSS v4 构建的个人工程站，集成强类型 Markdown 管线、全局检索面板、可控中断 SSE 站内问答以及「内存限流 + 可选 Upstash Redis 分布式升级」架构。
+summary: 基于 Next.js 16 App Router 与 Tailwind CSS v4 构建的个人工程站，集成强类型 Markdown 管线、全局检索面板、DeepSeek 真流式 SSE 站内问答、Upstash Redis 分布式限流（含内存双层降级）以及 11 项 Node 原生自动化测试与 GitHub Actions CI。
 category: app
 status: live
 year: "2026-12"
@@ -8,9 +8,10 @@ stack:
   - Next.js
   - TypeScript
   - Tailwind v4
-  - SSE / Redis
-metric: 全站 15 静态预渲染路由 · 标准 SSE + AbortSignal 中断 · 内存/Upstash 双层可观测限流
+  - SSE / Upstash Redis
+metric: DeepSeek 真流式 RAG · Upstash 分布式限流 · 11 项 Node 测试 + CI 全绿
 featured: true
+repoUrl: https://github.com/2211825733p-debug/ai-portfolio
 demoUrl: https://ai-portfolio-azure-eight.vercel.app
 order: 2
 ---
@@ -49,5 +50,5 @@ order: 2
 
 ## 4. 当前局限与后续迭代
 
-- **当前局限**：个人站源码仓库目前设为私有，未配置线上 `LLM_API_KEY` 与 Upstash Redis 环境变量前，公开访问默认运行在本地检索降级（`fallback`）与单实例内存限流（`memory`）模式；PDF 简历下载按钮在放入真实 `public/resume.pdf` 前自动隐藏，当前优先提供浏览器 A4 打印导出。
-- **后续迭代**：计划接入真实大模型 Key（带月度消费上限）与免费 Upstash Redis 环境变量，并持续将新的开源工程复盘沉淀进本站内容库。
+- **当前局限**：站内检索目前采用轻量级中文 bigram + 英文词元打分（面向十余篇量级的个人站足够高效且零向量库运维成本，但语料扩大到千篇级后需引入向量检索与混合重排）；线上暂使用 Vercel 默认子域，尚未绑定独立个人域名。
+- **后续迭代**：持续将新开源项目（如基于 PostgreSQL + pgvector 的混合检索流式 RAG 工作台）沉淀进本站作品集与长文知识库，并在后续按需绑定个人独立域名。

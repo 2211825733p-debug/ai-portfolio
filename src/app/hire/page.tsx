@@ -325,7 +325,7 @@ export default function HirePage() {
               className="mt-1 text-[13.5px] font-medium"
               style={{ color: "var(--text-primary)" }}
             >
-              全职 / 校招 · AI 全栈 / AI 应用开发
+              {siteConfig.hire.targetRole}
             </dd>
           </div>
           <div>

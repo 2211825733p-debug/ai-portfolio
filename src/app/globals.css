@@ -794,7 +794,31 @@ html[data-theme="dark"] pre.shiki span {
 @media print {
   @page {
     size: A4;
-    margin: 14mm 15mm;
+    margin: 10mm 13mm;
+  }
+
+  /* 打印模式强制覆写亮色语义变量，防止系统暗色模式下出现“白底浅灰字”不可读问题 */
+  :root,
+  html,
+  html[data-theme="dark"],
+  html[data-theme="light"] {
+    color-scheme: light !important;
+    font-size: 14px;
+    --bg-canvas: #ffffff !important;
+    --bg-sidebar: #f7f8fa !important;
+    --bg-hover: #f1f3f5 !important;
+    --bg-sticky: #ffffff !important;
+    --bg-code: #f6f8fa !important;
+    --bg-code-header: #eef1f5 !important;
+    --text-primary: #0f1419 !important;
+    --text-secondary: #374151 !important;
+    --text-muted: #536471 !important;
+    --border-subtle: #e5e7eb !important;
+    --border-strong: #cbd5e1 !important;
+    --accent: #4d6bfe !important;
+    --accent-soft: rgba(77, 107, 254, 0.08) !important;
+    --btn-primary-bg: #0f1419 !important;
+    --btn-primary-text: #ffffff !important;
   }
 
   html,
@@ -805,6 +829,8 @@ html[data-theme="dark"] pre.shiki span {
     color: #0f1419 !important;
     margin: 0 !important;
     padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .app-sidebar-desktop,
@@ -834,6 +860,38 @@ html[data-theme="dark"] pre.shiki span {
     display: block !important;
   }
 
+  body {
+    zoom: 0.91;
+  }
+
+  /* 紧凑化打印段间距，确保 A4 简历稳定收束在 2 页内无零散尾页 */
+  .page-container section {
+    margin-top: 14px !important;
+  }
+
+  .page-container header {
+    padding-bottom: 10px !important;
+  }
+
+  .page-container li {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .page-container ul.space-y-2 > li {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .page-container .divide-y > div {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .page-container ul.space-y-2 {
+    gap: 2px !important;
+  }
+
   .detail-toc,
   .app-article-toc {
     display: none !important;
@@ -848,10 +906,15 @@ html[data-theme="dark"] pre.shiki span {
     text-decoration: none !important;
   }
 
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
   tr,
+  li,
   pre,
-  blockquote,
-  section {
+  blockquote {
     break-inside: avoid;
   }
 }

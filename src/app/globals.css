@@ -861,7 +861,7 @@ html[data-theme="dark"] pre.shiki span {
   }
 
   body {
-    zoom: 0.91;
+    zoom: 0.82;
   }
 
   /* 紧凑化打印段间距，确保 A4 简历稳定收束在 2 页内无零散尾页 */

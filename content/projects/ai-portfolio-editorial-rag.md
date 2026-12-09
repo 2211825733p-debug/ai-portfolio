@@ -13,7 +13,7 @@ metric: DeepSeek 真流式 RAG · Upstash 分布式限流 · 11 项 Node 测试 
 featured: true
 repoUrl: https://github.com/2211825733p-debug/ai-portfolio
 demoUrl: https://ai-portfolio-azure-eight.vercel.app
-order: 2
+order: 3
 ---
 
 ## 1. 业务目标与约束

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { POST as chatPost } from "@/app/api/chat/route";
 import { GET as healthGet } from "@/app/api/health/route";
+import { getKnowledgeBaseDocs } from "@/lib/content";
 
 interface ParsedSseFrame {
   event: string;
@@ -28,7 +29,7 @@ function parseSsePayload(raw: string): ParsedSseFrame[] {
     });
 }
 
-test("GET /api/health 返回 200 及完整运行状态与 7 篇已索引文档", async () => {
+test("GET /api/health 返回 200 及完整运行状态与全部已索引文档数", async () => {
   const response = await healthGet();
   assert.equal(response.status, 200);
 
@@ -41,7 +42,8 @@ test("GET /api/health 返回 200 及完整运行状态与 7 篇已索引文档",
   assert.equal(body.status, "ok");
   assert.equal(body.mode, "fallback");
   assert.equal(body.rateLimit, "memory");
-  assert.equal(body.indexedDocs, 7);
+  assert.equal(body.indexedDocs, getKnowledgeBaseDocs().length);
+  assert.ok(body.indexedDocs >= 8);
 });
 
 test("POST /api/chat 拦截跨站 Origin 返回 403", async () => {

@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 const HERO_STACK = [
   "FastAPI",
   "LangGraph",
+  "PostgreSQL / pgvector",
   "ChromaDB",
   "SQLAlchemy 2.0",
   "MySQL",
@@ -29,12 +30,12 @@ const HERO_STACK = [
 // 首屏可验证事实条（严格对应真实仓库与线上运行状态，无虚构指标）
 const HERO_HIGHLIGHTS = [
   {
-    label: "11 项 pytest · 3 路 CI 全绿",
-    detail: "Smart Lab Booking Agent v0.1.0",
+    label: "3 个开源项目 · 全绿 CI",
+    detail: "Smart Lab · StreamRAG · 本站均公开可查",
   },
   {
-    label: "一次性 Nonce + 悲观行锁",
-    detail: "AI 写操作物理隔离与并发防超卖",
+    label: "Nonce 门控 + pgvector 评测",
+    detail: "AI 写库物理隔离与 BM25/RRF 离线评测",
   },
   {
     label: "DeepSeek SSE + Upstash 限流",

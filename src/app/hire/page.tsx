@@ -36,6 +36,8 @@ interface SkillGroup {
 
 const SMART_LAB_REPO =
   "https://github.com/2211825733p-debug/smart-lab-booking-agent";
+const STREAM_RAG_REPO =
+  "https://github.com/2211825733p-debug/stream-rag-workspace";
 
 // 核心技能分组与证据锚点（严禁进度条/百分比/星级；每项均对应真实公开代码或线上可测能力）
 const SKILL_GROUPS: readonly SkillGroup[] = [
@@ -98,10 +100,10 @@ const SKILL_GROUPS: readonly SkillGroup[] = [
         },
       },
       {
-        name: "SQLAlchemy 2.0 / MySQL",
+        name: "SQLAlchemy 2.0 / MySQL & PostgreSQL / pgvector",
         evidence: {
-          href: "/projects/smart-lab-booking-agent",
-          label: "Smart Lab",
+          href: "/projects/stream-rag-workspace",
+          label: "StreamRAG",
         },
       },
       {
@@ -150,6 +152,14 @@ const SKILL_GROUPS: readonly SkillGroup[] = [
         evidence: {
           href: "/projects/smart-lab-booking-agent",
           label: "Smart Lab",
+        },
+      },
+      {
+        name: "BM25 + 向量 + RRF 混合检索与 4 策略离线评测（Hit@K / MRR）",
+        evidence: {
+          href: STREAM_RAG_REPO,
+          label: "GitHub",
+          external: true,
         },
       },
       {
@@ -225,7 +235,16 @@ const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   },
   {
     period: "2026.12",
-    title: "AI 全栈个人站与站内流式问答系统（上线运行）",
+    title: "StreamRAG Workspace（v0.1.0 开源发布）",
+    organization: "独立全栈 RAG 工作台 · FastAPI + PostgreSQL/pgvector + Next.js 16",
+    highlights: [
+      "实现多格式文档解析（PDF/MD/TXT/CSV/XLSX）、结构感知切片与 SHA-256 幂等去重，支持 SQLite 零依赖开发与 PostgreSQL/pgvector（HNSW + GIN）双存储自适应。",
+      "落地 BM25 + 1536 维向量 + RRF 融合 + 多信号重排溯源、可控中断 SSE 问答（request.is_disconnected 止损）与 4 策略离线评测看板，通过 10 项 pytest + 真实 pgvector 容器 CI 与 Next.js 构建验证。",
+    ],
+  },
+  {
+    period: "2026.12",
+    title: "AI 全栈个人站与站内流式问答系统（开源上线）",
     organization: "独立工程站点 · Next.js 16 + TypeScript + Tailwind v4 + Upstash Redis",
     highlights: [
       "构建强类型本地 Markdown（gray-matter + Zod + Shiki 双主题）内容层与响应式冷中性社论界面，支持全局 Cmd+K 快捷检索与 Ask AI 站内引用问答。",

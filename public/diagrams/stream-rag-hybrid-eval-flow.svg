@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-label="StreamRAG Workspace 多路混合检索与离线评测架构图">
+  <rect width="920" height="340" rx="8" fill="#0F1115" stroke="#262930" stroke-width="1"/>
+
+  <!-- 顶栏标题 -->
+  <text x="28" y="34" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.2">STREAMRAG WORKSPACE · HYBRID RETRIEVAL &amp; OFFLINE EVAL PIPELINE</text>
+  <line x1="28" y1="48" x2="892" y2="48" stroke="#262930" stroke-width="1"/>
+
+  <!-- 阶段 1：文档入库 -->
+  <rect x="28" y="72" width="188" height="236" rx="6" fill="#16181D" stroke="#262930" stroke-width="1"/>
+  <text x="44" y="98" fill="#5B7BFF" font-family="ui-monospace, monospace" font-size="11" font-weight="600">01 · INGEST &amp; CHUNK</text>
+  <text x="44" y="124" fill="#E7E9EA" font-family="sans-serif" font-size="14" font-weight="600">多格式解析与切片</text>
+  <text x="44" y="150" fill="#8B949E" font-family="sans-serif" font-size="12">PDF / MD / TXT / CSV / XLSX</text>
+  <rect x="44" y="168" width="156" height="34" rx="4" fill="#0F1115" stroke="#262930"/>
+  <text x="54" y="189" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11">SHA-256 幂等去重</text>
+  <rect x="44" y="212" width="156" height="34" rx="4" fill="#0F1115" stroke="#262930"/>
+  <text x="54" y="233" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11">标题感知切片 + 1536d</text>
+  <text x="44" y="274" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">Remote Embed / Local Hash</text>
+
+  <!-- 箭头 1->2 -->
+  <line x1="216" y1="190" x2="246" y2="190" stroke="#5B7BFF" stroke-width="1.5"/>
+  <polygon points="246,185 256,190 246,195" fill="#5B7BFF"/>
+
+  <!-- 阶段 2：双存储层 -->
+  <rect x="256" y="72" width="188" height="236" rx="6" fill="#16181D" stroke="#262930" stroke-width="1"/>
+  <text x="272" y="98" fill="#5B7BFF" font-family="ui-monospace, monospace" font-size="11" font-weight="600">02 · DUAL STORAGE</text>
+  <text x="272" y="124" fill="#E7E9EA" font-family="sans-serif" font-size="14" font-weight="600">双存储自适应层</text>
+  <rect x="272" y="144" width="156" height="62" rx="4" fill="#0F1115" stroke="#5B7BFF" stroke-width="1"/>
+  <text x="282" y="166" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600">PostgreSQL pgvector</text>
+  <text x="282" y="186" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">HNSW cosine + GIN tsvector</text>
+  <rect x="272" y="218" width="156" height="58" rx="4" fill="#0F1115" stroke="#262930"/>
+  <text x="282" y="240" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600">SQLite WAL Mode</text>
+  <text x="282" y="260" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">零 Docker 离线开发与测试</text>
+
+  <!-- 箭头 2->3 -->
+  <line x1="444" y1="190" x2="474" y2="190" stroke="#5B7BFF" stroke-width="1.5"/>
+  <polygon points="474,185 484,190 474,195" fill="#5B7BFF"/>
+
+  <!-- 阶段 3：混合检索与重排 -->
+  <rect x="484" y="72" width="194" height="236" rx="6" fill="#16181D" stroke="#262930" stroke-width="1"/>
+  <text x="500" y="98" fill="#5B7BFF" font-family="ui-monospace, monospace" font-size="11" font-weight="600">03 · HYBRID + RERANK</text>
+  <text x="500" y="124" fill="#E7E9EA" font-family="sans-serif" font-size="14" font-weight="600">多路融合与透明重排</text>
+  <rect x="500" y="144" width="162" height="34" rx="4" fill="#0F1115" stroke="#262930"/>
+  <text x="510" y="165" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11">Okapi BM25 + Vector</text>
+  <rect x="500" y="188" width="162" height="34" rx="4" fill="#0F1115" stroke="#5B7BFF"/>
+  <text x="510" y="209" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11">RRF Fusion (k=60)</text>
+  <rect x="500" y="232" width="162" height="34" rx="4" fill="#0F1115" stroke="#262930"/>
+  <text x="510" y="253" fill="#E7E9EA" font-family="ui-monospace, monospace" font-size="11">Multi-Signal Rerank</text>
+  <text x="500" y="288" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10">透出 vec/bm25/rrf/rerank 溯源</text>
+
+  <!-- 箭头 3->4 -->
+  <line x1="678" y1="145" x2="708" y2="145" stroke="#5B7BFF" stroke-width="1.5"/>
+  <polygon points="708,140 718,145 708,150" fill="#5B7BFF"/>
+  <line x1="678" y1="245" x2="708" y2="245" stroke="#5B7BFF" stroke-width="1.5"/>
+  <polygon points="708,240 718,245 708,250" fill="#5B7BFF"/>
+
+  <!-- 阶段 4 上：SSE 流式问答 -->
+  <rect x="718" y="72" width="174" height="112" rx="6" fill="#16181D" stroke="#262930" stroke-width="1"/>
+  <text x="732" y="96" fill="#5B7BFF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">04A · SSE STREAM</text>
+  <text x="732" y="118" fill="#E7E9EA" font-family="sans-serif" font-size="13" font-weight="600">可控中断流式问答</text>
+  <text x="732" y="140" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">sources → delta → done</text>
+  <text x="732" y="160" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">Abort + is_disconnected</text>
+
+  <!-- 阶段 4 下：离线评测看板 -->
+  <rect x="718" y="196" width="174" height="112" rx="6" fill="#16181D" stroke="#262930" stroke-width="1"/>
+  <text x="732" y="220" fill="#5B7BFF" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">04B · OFFLINE EVAL</text>
+  <text x="732" y="242" fill="#E7E9EA" font-family="sans-serif" font-size="13" font-weight="600">4 策略离线评测对比</text>
+  <text x="732" y="264" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">Hit@K · Recall@K · MRR</text>
+  <text x="732" y="284" fill="#8B949E" font-family="ui-monospace, monospace" font-size="10.5">Badcase 缺失词定位</text>
+</svg>

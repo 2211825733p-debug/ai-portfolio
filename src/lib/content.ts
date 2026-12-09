@@ -113,9 +113,17 @@ export interface ProjectDetail extends ProjectMeta {
   headings: MarkdownHeading[];
 }
 
+export interface NoteSummary {
+  slug: string;
+  title: string;
+  pubDate: string;
+  summary: string;
+  tags: string[];
+}
+
 export interface KnowledgeBaseDoc {
   id: string;
-  type: "article" | "project";
+  type: "article" | "project" | "note";
   title: string;
   url: string;
   summary: string;
@@ -299,18 +307,36 @@ export async function getArticleBySlug(
   };
 }
 
-/**
- * 获取全部类 X 短动态（按 pubDate 倒序，含编译后 HTML）
- */
-export async function getAllNotes(): Promise<NoteItem[]> {
+function parseNoteEntries() {
   const files = listMarkdownFiles(NOTES_DIR);
 
-  const parsed = files
+  return files
     .map((fileName) => readAndValidateFile(NOTES_DIR, fileName, noteSchema))
     .sort((a, b) => {
       const dateCmp = b.data.pubDate.localeCompare(a.data.pubDate);
       return dateCmp !== 0 ? dateCmp : a.slug.localeCompare(b.slug);
     });
+}
+
+/**
+ * 为无显式 title 的短动态提炼简洁可读标题（优先取引用句或正文首句前 32 字）
+ */
+function deriveNoteTitle(plainText: string, quote?: string, pubDate?: string): string {
+  const source = (quote || plainText.split(/\n+/)[0] || "").trim();
+  if (!source) {
+    return pubDate ? `工程短动态 · ${pubDate}` : "工程短动态";
+  }
+  const firstSentence = source.split(/[。！？；]/)[0]?.trim() || source;
+  return firstSentence.length > 34
+    ? `${firstSentence.slice(0, 34)}...`
+    : firstSentence;
+}
+
+/**
+ * 获取全部类 X 短动态（按 pubDate 倒序，含编译后 HTML）
+ */
+export async function getAllNotes(): Promise<NoteItem[]> {
+  const parsed = parseNoteEntries();
 
   return Promise.all(
     parsed.map(async (entry) => ({
@@ -321,6 +347,29 @@ export async function getAllNotes(): Promise<NoteItem[]> {
       html: await renderMarkdownToHtml(entry.body),
     }))
   );
+}
+
+/**
+ * 同步获取短动态轻量摘要列表（供根布局 Cmd+K 索引使用，不含正文 HTML）
+ */
+export function getAllNoteSummaries(): NoteSummary[] {
+  return parseNoteEntries().map((entry) => {
+    const plain = stripMarkdown(entry.body);
+    const title = deriveNoteTitle(plain, entry.data.quote, entry.data.pubDate);
+    const summarySource = entry.data.quote ?? plain.replace(/\n+/g, " ");
+    const summary =
+      summarySource.length > 96
+        ? `${summarySource.slice(0, 96)}...`
+        : summarySource;
+
+    return {
+      slug: entry.slug,
+      title,
+      pubDate: entry.data.pubDate,
+      summary,
+      tags: entry.data.tags ?? [],
+    };
+  });
 }
 
 /**
@@ -361,7 +410,7 @@ export async function getProjectBySlug(
 }
 
 /**
- * 汇总全部已发布 articles 与 projects，输出供 Cmd+K 检索与 /api/chat RAG 注入的统一文档集
+ * 汇总全部已发布 articles、projects 与 notes，输出供 Cmd+K 检索与 /api/chat RAG 注入的统一文档集
  */
 export function getKnowledgeBaseDocs(): KnowledgeBaseDoc[] {
   const articleDocs: KnowledgeBaseDoc[] = parseArticleEntries().map(
@@ -388,5 +437,24 @@ export function getKnowledgeBaseDocs(): KnowledgeBaseDoc[] {
     })
   );
 
-  return [...articleDocs, ...projectDocs];
+  const noteDocs: KnowledgeBaseDoc[] = parseNoteEntries().map((entry) => {
+    const plainBody = stripMarkdown(entry.body);
+    const combinedPlain = entry.data.quote
+      ? `${entry.data.quote}\n\n${plainBody}`
+      : plainBody;
+    const title = deriveNoteTitle(plainBody, entry.data.quote, entry.data.pubDate);
+    const summaryText = entry.data.quote ?? plainBody.replace(/\n+/g, " ").slice(0, 110);
+
+    return {
+      id: `note:${entry.slug}`,
+      type: "note",
+      title,
+      url: `/#note-${entry.slug}`,
+      summary: summaryText,
+      tags: entry.data.tags ?? [],
+      plainText: combinedPlain,
+    };
+  });
+
+  return [...articleDocs, ...projectDocs, ...noteDocs];
 }

@@ -79,7 +79,7 @@ export interface ChatSourceFrame {
   docId: string;
   title: string;
   url: string;
-  type: "article" | "project";
+  type: "article" | "project" | "note";
 }
 
 function encodeSseEvent(event: string, data: unknown): Uint8Array {
@@ -152,7 +152,12 @@ function buildFallbackAnswer(prompt: string, chunks: RetrievedChunk[]): string {
         .trim()
         .slice(0, 150);
       const ellipsis = chunk.snippet.length > 150 ? "..." : "";
-      const kind = chunk.type === "article" ? "长文" : "作品";
+      const kind =
+        chunk.type === "article"
+          ? "长文"
+          : chunk.type === "project"
+            ? "作品"
+            : "动态";
       lines.push(
         `- ${chunk.title}（${kind}）：${compact}${ellipsis} [${chunk.citationIndex}]`
       );

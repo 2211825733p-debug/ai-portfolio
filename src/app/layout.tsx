@@ -3,7 +3,11 @@ import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import type { SearchIndexItem } from "@/components/search/CommandPalette";
 import { siteConfig } from "@/config/site";
-import { getAllArticles, getAllProjects } from "@/lib/content";
+import {
+  getAllArticles,
+  getAllNoteSummaries,
+  getAllProjects,
+} from "@/lib/content";
 import "./globals.css";
 
 const inter = Inter({
@@ -79,7 +83,16 @@ function buildClientSearchIndex(): SearchIndexItem[] {
     meta: `${project.year} · ${project.status}`,
   }));
 
-  return [...articles, ...projects];
+  const notes = getAllNoteSummaries().map<SearchIndexItem>((note) => ({
+    type: "note",
+    title: note.title,
+    url: `/#note-${note.slug}`,
+    summary: note.summary,
+    tags: note.tags,
+    meta: note.pubDate.slice(0, 10),
+  }));
+
+  return [...articles, ...projects, ...notes];
 }
 
 export default function RootLayout({

@@ -12,7 +12,7 @@ import {
 import type { ThemeMode } from "@/components/layout/Sidebar";
 
 export interface SearchIndexItem {
-  type: "article" | "project";
+  type: "article" | "project" | "note";
   title: string;
   url: string;
   summary: string;
@@ -25,7 +25,7 @@ interface ChatSource {
   docId: string;
   title: string;
   url: string;
-  type: "article" | "project";
+  type: "article" | "project" | "note";
 }
 
 interface ChatTurn {
@@ -43,7 +43,7 @@ type CommandAction =
 
 interface CommandEntry {
   id: string;
-  kind: "action" | "article" | "project";
+  kind: "action" | "article" | "project" | "note";
   badge: string;
   title: string;
   subtitle: string;
@@ -432,7 +432,12 @@ export function CommandPalette({
       list.push({
         id: `doc-${item.url}`,
         kind: item.type,
-        badge: item.type === "article" ? "长文" : "作品",
+        badge:
+          item.type === "article"
+            ? "长文"
+            : item.type === "project"
+              ? "作品"
+              : "动态",
         title: item.title,
         subtitle: item.summary,
         meta: item.meta,
@@ -1084,7 +1089,11 @@ export function CommandPalette({
                                 className="font-meta shrink-0 text-[11px]"
                                 style={{ color: "var(--text-muted)" }}
                               >
-                                {src.type === "article" ? "长文" : "作品"}
+                                {src.type === "article"
+                                  ? "长文"
+                                  : src.type === "project"
+                                    ? "作品"
+                                    : "动态"}
                               </span>
                             </button>
                           </li>

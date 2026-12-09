@@ -4,7 +4,7 @@ export interface RagChunk {
   docId: string;
   title: string;
   url: string;
-  type: "article" | "project";
+  type: "article" | "project" | "note";
   tags: string[];
   snippet: string;
 }
@@ -337,7 +337,12 @@ export function buildRagContext(chunks: RetrievedChunk[]): string {
 
   return chunks
     .map((chunk) => {
-      const typeLabel = chunk.type === "article" ? "技术长文" : "工程作品";
+      const typeLabel =
+        chunk.type === "article"
+          ? "技术长文"
+          : chunk.type === "project"
+            ? "工程作品"
+            : "工程短动态";
       return [
         `[${chunk.citationIndex}] 标题：${chunk.title}`,
         `类型：${typeLabel} | 路径：${chunk.url} | 标签：${chunk.tags.join(", ")}`,

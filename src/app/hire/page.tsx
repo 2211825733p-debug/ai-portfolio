@@ -68,30 +68,21 @@ interface TimelineEntry {
   highlights: readonly string[];
 }
 
+// 工程实践与教育经历（仅保留真实可验证的项目实践，教育栏可按个人真实院校与年份替换）
 const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
   {
-    period: "2025.07 – 2026.06",
-    title: "AI 应用全栈开发实习生",
-    organization: "某 SaaS 研发团队 · 智能知识库与工作流组",
+    period: "2026",
+    title: "独立全栈与 AI Agent 开源实践",
+    organization: "个人工程仓库 · Smart Lab Booking Agent & AI Portfolio",
     highlights: [
-      "基于 Next.js App Router 与 PostgreSQL/pgvector 搭建内部文档混合检索问答工作台，实现引用溯源与 AbortController 端到端流式中断。",
-      "使用 FastAPI + n8n 构建事件驱动工单结构化抽取流水线，以 JSON Schema + Pydantic 强校验替代纯 Prompt 抽取，入库一次通过率达 99.1%。",
-      "编写轻量 TypeScript CLI 评测脚本，在模型版本切换前自动回归 200 条核心样本的 Schema 合规率与 TTFT 延迟。",
+      "独立完成并开源 Smart Lab Booking Agent（v0.1.0）：基于 FastAPI + SQLAlchemy 2.0 + MySQL + LangGraph + ChromaDB + Vue 3，实现升序悲观行锁防超卖、原子 token_version JWT 实时撤销、一次性 Nonce 二次确认门控、11 项 pytest 回归与 3 路并行 GitHub Actions 全栈冒烟 CI。",
+      "独立构建并部署本站（Next.js App Router + TypeScript + Tailwind v4）：实现强类型本地 Markdown + Shiki 双主题管线、全局 Cmd+K 检索、基于 Web ReadableStream 与 AbortSignal 的站内 SSE 问答以及 Upstash Redis 分布式滑动窗口限流（含内存自动降级）。",
     ],
   },
   {
-    period: "2024.09 – 2025.06",
-    title: "高校实验室 / 工程实践项目负责人",
-    organization: "软件工程与智能系统实践小组",
-    highlights: [
-      "主导课程与科研资料问答原型系统落地，完成 Markdown 切片、混合检索排序与前后端接口契约设计。",
-      "统一团队 TypeScript / Python 接口规范与 Git 提交检查，减少联调阶段字段漂移问题。",
-    ],
-  },
-  {
-    period: "2022.09 – 2026.06",
-    title: "计算机科学与技术 · 本科",
-    organization: "某高校计算机学院（可按个人实际学历替换）",
+    period: "教育背景",
+    title: "计算机相关专业 · 本科",
+    organization: "请替换为你的真实院校与起止年份",
     highlights: [
       "主修数据结构与算法、数据库系统、计算机网络、操作系统与软件工程。",
     ],

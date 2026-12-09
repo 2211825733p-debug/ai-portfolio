@@ -40,6 +40,15 @@ export function ProjectsClient({ projects }: ProjectsClientProps) {
     return map;
   }, [projects]);
 
+  // 仅展示「全部」与当前有真实作品的分类，避免线上出现 0 条作品的空筛选胶囊
+  const visibleOptions = useMemo(
+    () =>
+      FILTER_OPTIONS.filter(
+        (option) => option.value === "all" || counts[option.value] > 0
+      ),
+    [counts]
+  );
+
   const filtered = useMemo(() => {
     if (selected === "all") return projects;
     return projects.filter((project) => project.category === selected);
@@ -54,7 +63,7 @@ export function ProjectsClient({ projects }: ProjectsClientProps) {
         className="flex flex-wrap items-center gap-2 py-5"
         style={{ borderBottom: "1px solid var(--border-subtle)" }}
       >
-        {FILTER_OPTIONS.map((option) => {
+        {visibleOptions.map((option) => {
           const isActive = selected === option.value;
           return (
             <button

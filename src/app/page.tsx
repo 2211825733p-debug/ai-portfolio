@@ -10,6 +10,22 @@ export const metadata: Metadata = {
   },
 };
 
+// 首屏核心技术栈速览（全部对应公开仓库与线上实测能力，纯文本等宽渲染，严禁胶囊/进度条）
+const HERO_STACK = [
+  "FastAPI",
+  "LangGraph",
+  "ChromaDB",
+  "SQLAlchemy 2.0",
+  "MySQL",
+  "Next.js 16",
+  "TypeScript",
+  "Tailwind CSS v4",
+  "SSE / ReadableStream",
+  "Upstash Redis",
+  "Docker Compose",
+  "GitHub Actions",
+] as const;
+
 // 首屏可验证事实条（严格对应真实仓库与线上运行状态，无虚构指标）
 const HERO_HIGHLIGHTS = [
   {
@@ -21,8 +37,8 @@ const HERO_HIGHLIGHTS = [
     detail: "AI 写操作物理隔离与并发防超卖",
   },
   {
-    label: "SSE 中断 + 双层限流",
-    detail: "内存限流与可选 Upstash Redis 升级",
+    label: "DeepSeek SSE + Upstash 限流",
+    detail: "真流式站内 RAG 与双层故障降级",
   },
 ] as const;
 
@@ -92,6 +108,24 @@ export default async function HomePage() {
         >
           {siteConfig.author.bio}
         </p>
+
+        {/* 首屏等宽纯文本技术栈速览（方案 A：无胶囊、无底色块、无进度条，移动端自然换行） */}
+        <ul
+          aria-label="核心技术栈"
+          className="font-meta mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] leading-[1.65]"
+          style={{ color: "var(--text-muted)" }}
+        >
+          {HERO_STACK.map((tech, index) => (
+            <li key={tech} className="inline-flex items-center gap-1.5">
+              <span>{tech}</span>
+              {index < HERO_STACK.length - 1 ? (
+                <span aria-hidden="true" style={{ color: "var(--border-strong)" }}>
+                  ·
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
 
         {/* 3 项真实可查的核心工程事实 */}
         <dl

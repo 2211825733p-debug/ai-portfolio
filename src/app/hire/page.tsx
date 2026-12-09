@@ -15,52 +15,191 @@ export const metadata: Metadata = {
   },
 };
 
-interface SkillGroup {
-  category: string;
-  items: readonly string[];
+interface SkillEvidence {
+  /** 可验证证据跳转目标（站内项目页、工程长文、公开仓库或线上健康探测接口） */
+  href: string;
+  /** 极简来源标注（如 Smart Lab / 工程长文 / 线上实测 / GitHub） */
+  label: string;
+  /** 外部链接或 API JSON 端点在新窗口打开 */
+  external?: boolean;
 }
 
-// 核心技能分组（严禁进度条/百分比/星级；仅列出当前开源仓库与本站真实落地验证过的技术栈）
+interface SkillItem {
+  name: string;
+  evidence: SkillEvidence;
+}
+
+interface SkillGroup {
+  category: string;
+  items: readonly SkillItem[];
+}
+
+const SMART_LAB_REPO =
+  "https://github.com/2211825733p-debug/smart-lab-booking-agent";
+
+// 核心技能分组与证据锚点（严禁进度条/百分比/星级；每项均对应真实公开代码或线上可测能力）
 const SKILL_GROUPS: readonly SkillGroup[] = [
   {
     category: "前端与交互工程",
     items: [
-      "TypeScript",
-      "React / Next.js App Router",
-      "Vue 3 / Vite",
-      "Tailwind CSS",
-      "SSE 流式渲染与 AbortController 中断",
-      "Markdown / DOMPurify 安全渲染",
+      {
+        name: "TypeScript · React / Next.js App Router",
+        evidence: {
+          href: "/projects/ai-portfolio-editorial-rag",
+          label: "本站作品",
+        },
+      },
+      {
+        name: "Vue 3 / Vite 8",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "Tailwind CSS v4",
+        evidence: {
+          href: "/projects/ai-portfolio-editorial-rag",
+          label: "本站作品",
+        },
+      },
+      {
+        name: "SSE 流式渲染与 AbortController 中断",
+        evidence: {
+          href: "/articles/nextjs-sse-rag-and-upstash-ratelimit",
+          label: "工程长文",
+        },
+      },
+      {
+        name: "Markdown / DOMPurify 安全渲染",
+        evidence: {
+          href: SMART_LAB_REPO,
+          label: "GitHub",
+          external: true,
+        },
+      },
     ],
   },
   {
     category: "后端与数据层",
     items: [
-      "Python / FastAPI",
-      "Node.js / Route Handlers",
-      "SQLAlchemy 2.0 / MySQL",
-      "内存滑动窗口限流 + 可选 Upstash Redis 分布式升级",
-      "RBAC / JWT token_version 实时撤销与悲观行锁",
-      "Zod / Pydantic 校验",
+      {
+        name: "Python / FastAPI",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "Node.js / Next.js Route Handlers",
+        evidence: {
+          href: "/articles/nextjs-sse-rag-and-upstash-ratelimit",
+          label: "工程长文",
+        },
+      },
+      {
+        name: "SQLAlchemy 2.0 / MySQL",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "Upstash Redis 分布式限流 + 内存双层降级",
+        evidence: {
+          href: "/api/health",
+          label: "线上实测",
+          external: true,
+        },
+      },
+      {
+        name: "RBAC / JWT token_version 实时撤销与悲观行锁",
+        evidence: {
+          href: "/articles/langgraph-nonce-gate-and-row-locks",
+          label: "工程长文",
+        },
+      },
+      {
+        name: "Zod / Pydantic 数据校验",
+        evidence: {
+          href: "/articles/nextjs-sse-rag-and-upstash-ratelimit",
+          label: "工程长文",
+        },
+      },
     ],
   },
   {
     category: "AI 应用与 Agent 工程",
     items: [
-      "LangGraph 业务工具编排",
-      "服务端一次性 Nonce 两阶段写操作确认门控",
-      "ChromaDB + BGE 中文知识库 RAG 增量同步",
-      "OpenAI 兼容流式 SSE 对接与无 Key 降级",
+      {
+        name: "LangGraph 业务工具编排",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "服务端一次性 Nonce 两阶段写操作确认门控",
+        evidence: {
+          href: "/articles/langgraph-nonce-gate-and-row-locks",
+          label: "工程长文",
+        },
+      },
+      {
+        name: "ChromaDB + BGE 中文知识库 RAG 增量同步",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "DeepSeek / OpenAI 兼容流式 SSE 与降级容错",
+        evidence: {
+          href: "/articles/nextjs-sse-rag-and-upstash-ratelimit",
+          label: "工程长文",
+        },
+      },
     ],
   },
   {
     category: "工程与部署",
     items: [
-      "Git / GitHub Actions CI 全栈冒烟",
-      "Docker / Docker Compose",
-      "Nginx SSE 禁缓冲代理",
-      "Vercel 部署",
-      "pytest 并发与安全回归测试",
+      {
+        name: "Git / GitHub Actions CI（并行测试与构建）",
+        evidence: {
+          href: SMART_LAB_REPO,
+          label: "GitHub",
+          external: true,
+        },
+      },
+      {
+        name: "Docker / Docker Compose 全栈编排",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "Nginx SSE 禁缓冲代理",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "pytest 并发与安全回归 / Node 原生自动化测试",
+        evidence: {
+          href: "/projects/smart-lab-booking-agent",
+          label: "Smart Lab",
+        },
+      },
+      {
+        name: "Vercel 生产部署与安全响应头治理",
+        evidence: {
+          href: "/projects/ai-portfolio-editorial-rag",
+          label: "本站作品",
+        },
+      },
     ],
   },
 ] as const;
@@ -90,7 +229,7 @@ const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
     organization: "独立工程站点 · Next.js 16 + TypeScript + Tailwind v4 + Upstash Redis",
     highlights: [
       "构建强类型本地 Markdown（gray-matter + Zod + Shiki 双主题）内容层与响应式冷中性社论界面，支持全局 Cmd+K 快捷检索与 Ask AI 站内引用问答。",
-      "基于 Web Standard ReadableStream + AbortSignal 实现可控中断 SSE 流式响应与无 Key 本地检索降级，支持滑动窗口内存限流与可选 Upstash Redis 分布式升级（通过 X-RateLimit-Backend 与 /api/health 实时可观测）。",
+      "基于 Web Standard ReadableStream + AbortSignal 实现 DeepSeek 真流式站内 RAG 问答与故障自动降级，接入 Upstash Redis 跨实例分布式限流与内存双层兜底（通过 X-RateLimit-Backend 与 /api/health 实时可观测），并配套 11 项 Node 原生自动化测试与 GitHub Actions CI。",
     ],
   },
 ] as const;
@@ -280,12 +419,35 @@ export default function HirePage() {
               >
                 {group.category}
               </h3>
-              <p
-                className="text-[13.5px] leading-[1.75]"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                {group.items.join(" · ")}
-              </p>
+              <ul className="space-y-2">
+                {group.items.map((skill) => (
+                  <li
+                    key={skill.name}
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[13.5px] leading-[1.65]"
+                  >
+                    <span style={{ color: "var(--text-secondary)" }}>
+                      {skill.name}
+                    </span>
+                    {skill.evidence.external ? (
+                      <a
+                        href={skill.evidence.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-meta shrink-0 text-[11.5px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+                      >
+                        {skill.evidence.label} ↗
+                      </a>
+                    ) : (
+                      <Link
+                        href={skill.evidence.href}
+                        className="font-meta shrink-0 text-[11.5px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--accent)]"
+                      >
+                        {skill.evidence.label} →
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>

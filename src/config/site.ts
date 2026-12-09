@@ -43,14 +43,14 @@ export const siteConfig: SiteConfig = {
   name: "林深 · AI Full-Stack",
   title: "林深 — AI 全栈开发与 AI 应用工程笔记",
   description:
-    "AI 全栈开发工程师个人站：记录 Next.js、TypeScript、Python/FastAPI、SSE 流式渲染、RAG 混合检索、Function Calling 与大模型工程评测实践。",
+    "AI 全栈开发工程师个人站：记录 FastAPI、LangGraph、ChromaDB RAG、MySQL 并发治理、Next.js / Vue 3、SSE 流式交互与分布式限流的真实工程实践。",
   url: resolvedSiteUrl,
   locale: "zh-CN",
   author: {
     name: "林深",
     handle: "@linshen_dev",
     role: "AI 全栈开发工程师",
-    bio: "聚焦 Next.js / TypeScript、Python / FastAPI、SSE 流式交互、RAG（pgvector）与 Agent 工具调用的工程落地。",
+    bio: "聚焦 Python / FastAPI、LangGraph Agent 安全门控、ChromaDB RAG、Next.js / Vue 3 与 SSE 流式交互的全栈工程落地。",
     email: "2211825733p-debug@users.noreply.github.com",
     github: "https://github.com/2211825733p-debug",
     githubUsername: "2211825733p-debug",

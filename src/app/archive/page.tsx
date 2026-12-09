@@ -52,7 +52,7 @@ export default function ArchivePage() {
           className="mt-2.5 text-[14.5px] leading-[1.7]"
           style={{ color: "var(--text-secondary)" }}
         >
-          按发布年份倒序索引全部技术长文，聚焦结构化输出、流式 RAG 与 AI 全栈工程实测。
+          按发布年份倒序索引全部技术长文，聚焦 Agent 安全门控、并发事务治理、SSE 流式问答与 AI 全栈工程复盘。
         </p>
       </header>
 

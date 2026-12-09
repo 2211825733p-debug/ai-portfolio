@@ -120,7 +120,7 @@ function buildFallbackAnswer(prompt: string, chunks: RetrievedChunk[]): string {
     }
   } else if (!isHireIntentQuery(prompt)) {
     lines.push(
-      "本站暂未收录相关记录。建议尝试检索「流式 RAG」「JSON Schema」「Zod」「pgvector」「FastAPI」「n8n」或「求职意向」。"
+      "本站暂未收录相关记录。建议尝试检索「Smart Lab Booking Agent」「Nonce 二次确认」「悲观行锁」「ChromaDB」「SSE 流式」「Upstash 限流」或「求职意向」。"
     );
   }
 

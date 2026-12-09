@@ -57,9 +57,10 @@ interface CommandPaletteProps {
   onToggleTheme: () => void;
 }
 
+// 面试官高频预设问题（严格对应站内真实收录的项目与工程复盘）
 const PRESET_QUESTIONS: readonly string[] = [
-  "总结你的 AI 全栈核心作品与指标",
-  "介绍一下你的流式 RAG 与限流架构",
+  "介绍一下 Smart Lab Booking Agent 的安全门控与并发锁设计",
+  "本站的 SSE 流式问答与 Upstash 限流降级是怎么实现的",
   "查看求职意向与核心技术栈",
 ] as const;
 

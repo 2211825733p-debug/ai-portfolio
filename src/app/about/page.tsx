@@ -40,8 +40,9 @@ const ARCHITECTURE_SPECS = [
     detail: "本地 Markdown + gray-matter + Zod 强校验 + unified/remark/rehype + Shiki 双主题高亮",
   },
   {
-    label: "流式接口基座",
-    detail: "Web Standard ReadableStream + AbortSignal 中断透传 + IP 内存滑动窗口限流",
+    label: "流式接口与限流",
+    detail:
+      "Web Standard ReadableStream + AbortSignal 中断透传 + Upstash Redis 分布式滑动窗口限流（含内存自动降级）",
   },
 ] as const;
 
@@ -83,21 +84,21 @@ export default function AboutPage() {
         >
           <li>
             <strong style={{ color: "var(--text-primary)" }}>
-              流式交互与端到端可控性
+              AI Agent 安全门控与本地 RAG
             </strong>
-            ：Next.js App Router、TypeScript、SSE / ReadableStream 增量渲染，以及从浏览器穿透到上游推理请求的 AbortSignal 中断与限流保护。
+            ：使用 FastAPI、LangGraph、ChromaDB 与 BGE 中文向量模型构建带工具过程的流式智能体，并通过服务端一次性 Nonce 两阶段确认物理隔离 AI 写库风险。
           </li>
           <li>
             <strong style={{ color: "var(--text-primary)" }}>
-              可校验的结构化输出与混合检索
+              并发一致性与鉴权治理
             </strong>
-            ：以 Zod / Pydantic 与 JSON Schema 建立强类型边界，结合 PostgreSQL / pgvector 混合检索与引用溯源，降低模型输出漂移风险。
+            ：基于 SQLAlchemy 2.0 + MySQL 统一升序悲观行锁防并发超卖，结合原子 token_version 实现 JWT 实时撤销，并用 pytest 与 Docker Compose CI 固化回归验证。
           </li>
           <li>
             <strong style={{ color: "var(--text-primary)" }}>
-              代码后端与低代码编排的工程分层
+              流式 Web 交互与服务降级
             </strong>
-            ：用 FastAPI / Node.js 承担契约校验、鉴权、幂等入库与回归评测，用 n8n / Dify 承接事件触发、人工审批与通知路由。
+            ：Next.js / Vue 3 前端 SSE 增量渲染与 XSS 过滤，服务端严格做 Zod / Pydantic 校验、AbortSignal 端到端中断透传与 Upstash Redis 双层降级限流。
           </li>
         </ul>
       </section>
@@ -119,9 +120,9 @@ export default function AboutPage() {
           className="mt-3 list-decimal space-y-2 pl-5 text-[14.5px] leading-[1.78]"
           style={{ color: "var(--text-secondary)" }}
         >
-          <li>只记录亲自跑通并踩过坑的架构、基准实测与排障过程，不转述二手概念。</li>
-          <li>结论尽量附带可复现样本量、延迟分布、Schema 通过率或 Token 成本对比。</li>
-          <li>长文用于沉淀完整技术复盘，短动态用于记录一线工程取舍与边界细节。</li>
+          <li>只记录真实跑通并有源码可查的架构设计、并发加固与排障过程，不虚构未落地的实验指标。</li>
+          <li>每一篇复盘都尽量对应到具体开源仓库、自动化测试用例与已知单进程/部署边界。</li>
+          <li>长文用于沉淀完整系统设计，短动态用于记录真实踩坑时的工程取舍。</li>
         </ol>
 
         <p

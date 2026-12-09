@@ -34,6 +34,45 @@ const llmEnvSchema = z.object({
 const UPSTREAM_TIMEOUT_MS = 25_000;
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const DEFAULT_MODEL = "gpt-4o-mini";
+/** 单次请求体最大字节上限（16 KB），防止超大 JSON 载荷消耗函数内存与解析耗时 */
+const MAX_BODY_BYTES = 16_384;
+
+/**
+ * 同源防盗刷校验：
+ * 浏览器发起 POST 时会自动携带 Origin；若 Origin 主机名与当前站点不匹配，
+ * 则直接拦截第三方网站盗刷 /api/chat 接口，避免白嫖大模型额度。
+ */
+function isAllowedOrigin(request: Request): boolean {
+  const originHeader = request.headers.get("origin");
+  if (!originHeader) {
+    // 非浏览器客户端（如服务端健康探测或本地 curl）不带 Origin 时放行，交由限流层兜底
+    return true;
+  }
+
+  let originHost: string;
+  try {
+    originHost = new URL(originHeader).host.toLowerCase();
+  } catch {
+    return false;
+  }
+
+  const allowedHosts = new Set<string>();
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const directHost = request.headers.get("host")?.trim();
+
+  if (forwardedHost) allowedHosts.add(forwardedHost.toLowerCase());
+  if (directHost) allowedHosts.add(directHost.toLowerCase());
+
+  if (siteConfig.url) {
+    try {
+      allowedHosts.add(new URL(siteConfig.url).host.toLowerCase());
+    } catch {
+      // 忽略异常配置的 SITE_URL
+    }
+  }
+
+  return allowedHosts.has(originHost);
+}
 
 export interface ChatSourceFrame {
   index: number;
@@ -134,6 +173,26 @@ function buildFallbackAnswer(prompt: string, chunks: RetrievedChunk[]): string {
 export async function POST(request: Request) {
   const startedAt = Date.now();
 
+  // 0. 同源防盗刷校验：拦截其他陌生网站跨域调用本站问答接口
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json(
+      { error: "拒绝跨站调用此接口。" },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  // 0.5 请求体大小前置拦截，防止大载荷攻击
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const declaredBytes = Number(contentLengthHeader);
+    if (Number.isFinite(declaredBytes) && declaredBytes > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: "请求体过大，单次请求不得超过 16 KB。" },
+        { status: 413, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+  }
+
   // 1. 按 IP 滑动窗口限流（Upstash Redis 优先，异常/未配置自动降级内存限流）
   const rateLimit = await checkRateLimit(getClientIp(request));
 
@@ -161,10 +220,27 @@ export async function POST(request: Request) {
     );
   }
 
-  // 2. 请求体 JSON 解析与 Zod 严格校验
+  // 2. 请求体实际字节校验 + JSON 解析 + Zod 严格校验
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return NextResponse.json(
+      { error: "无法读取请求体。" },
+      { status: 400, headers: rateLimitHeaders }
+    );
+  }
+
+  if (Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "请求体过大，单次请求不得超过 16 KB。" },
+      { status: 413, headers: rateLimitHeaders }
+    );
+  }
+
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = JSON.parse(rawText);
   } catch {
     return NextResponse.json(
       { error: "请求体必须是合法的 JSON 对象。" },

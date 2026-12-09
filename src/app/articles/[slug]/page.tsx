@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProseContent } from "@/components/content/ProseContent";
 import { Toc } from "@/components/content/Toc";
+import { siteConfig } from "@/config/site";
 import { getAllArticles, getArticleBySlug } from "@/lib/content";
 
 interface ArticlePageProps {
@@ -24,9 +25,28 @@ export async function generateMetadata({
     return { title: "未找到文章" };
   }
 
+  const canonicalPath = `/articles/${article.slug}`;
   return {
     title: article.title,
     description: article.description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "article",
+      locale: "zh_CN",
+      url: canonicalPath,
+      title: article.title,
+      description: article.description,
+      publishedTime: `${article.pubDate}T00:00:00Z`,
+      modifiedTime: `${article.updatedDate ?? article.pubDate}T00:00:00Z`,
+      tags: article.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.description,
+    },
   };
 }
 
@@ -38,8 +58,31 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     notFound();
   }
 
+  // 文章页 Article 结构化数据（JSON-LD）
+  const articleUrl = `${siteConfig.url.replace(/\/+$/, "")}/articles/${article.slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    datePublished: `${article.pubDate}T00:00:00Z`,
+    dateModified: `${article.updatedDate ?? article.pubDate}T00:00:00Z`,
+    inLanguage: siteConfig.locale,
+    keywords: article.tags.join(", "),
+    mainEntityOfPage: articleUrl,
+    author: {
+      "@type": "Person",
+      name: siteConfig.author.name,
+      url: siteConfig.url,
+    },
+  };
+
   return (
     <div className="detail-layout">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <article className="min-w-0">
         {/* 返回链接 */}
         <Link

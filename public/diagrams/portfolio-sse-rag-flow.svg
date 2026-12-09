@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" width="880" height="310" role="img" aria-labelledby="title-sse desc-sse">
+  <title id="title-sse">AI Portfolio SSE 流式站内问答与双层降级限流架构</title>
+  <desc id="desc-sse">展示 Next.js 16 静态预渲染页面、Cmd+K 命令面板、POST /api/chat 安全防线、Upstash Redis 故障自动降级内存限流与 Live/Fallback 双模式 SSE 输出。</desc>
+  <rect width="880" height="310" fill="#F7F8FA" rx="8"/>
+  <rect x="0.5" y="0.5" width="879" height="309" fill="none" stroke="#CBD5E1" rx="8"/>
+
+  <!-- Header -->
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#536471" letter-spacing="0.06em">ARCHITECTURE · NEXT.JS 16 SSE STREAMING &amp; DUAL-LAYER RATE LIMIT</text>
+  <line x1="28" y1="48" x2="852" y2="48" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Left: Client -->
+  <rect x="28" y="76" width="180" height="196" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="44" y="104" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">浏览器客户端</text>
+  <text x="44" y="126" font-family="ui-monospace, monospace" font-size="11" fill="#4D6BFE">Ctrl+K / ⌘K 面板</text>
+  <line x1="44" y1="140" x2="192" y2="140" stroke="#E5E7EB"/>
+  <text x="44" y="162" font-family="sans-serif" font-size="11" fill="#536471">· 本地索引即时过滤</text>
+  <text x="44" y="182" font-family="sans-serif" font-size="11" fill="#536471">· AbortController 中断</text>
+  <text x="44" y="202" font-family="sans-serif" font-size="11" fill="#536471">· 解析 4 类 SSE 事件帧</text>
+  <text x="44" y="222" font-family="sans-serif" font-size="11" fill="#536471">· [1][2] 可点击引用角标</text>
+  <text x="44" y="250" font-family="ui-monospace, monospace" font-size="10.5" fill="#8B949E">POST /api/chat</text>
+
+  <!-- Arrow Client -> Guard -->
+  <line x1="208" y1="174" x2="254" y2="174" stroke="#536471" stroke-width="1.5"/>
+  <polygon points="254,170 262,174 254,178" fill="#536471"/>
+
+  <!-- Middle: Route Handler Guards -->
+  <rect x="262" y="76" width="248" height="196" rx="6" fill="#FFFFFF" stroke="#0F1419" stroke-width="1.5"/>
+  <text x="278" y="104" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">Route Handler 安全防线</text>
+  <text x="278" y="124" font-family="ui-monospace, monospace" font-size="10.5" fill="#536471">runtime = "nodejs" · force-dynamic</text>
+  <line x1="278" y1="138" x2="494" y2="138" stroke="#E5E7EB"/>
+  <text x="278" y="160" font-family="sans-serif" font-size="11.5" fill="#0F1419">1. 同源 Origin 校验（跨站 403）</text>
+  <text x="278" y="182" font-family="sans-serif" font-size="11.5" fill="#0F1419">2. 16 KB 载荷上限（超限 413）</text>
+  <text x="278" y="204" font-family="sans-serif" font-size="11.5" fill="#0F1419">3. 双层滑动窗口限流（12/min · 429）</text>
+  <text x="292" y="222" font-family="ui-monospace, monospace" font-size="10.5" fill="#4D6BFE">Upstash Redis → 故障/未配降级 Memory</text>
+  <text x="278" y="246" font-family="sans-serif" font-size="11.5" fill="#0F1419">4. Zod 严格校验 + docId 去重检索</text>
+
+  <!-- Arrow Guard -> Live -->
+  <line x1="510" y1="128" x2="564" y2="128" stroke="#4D6BFE" stroke-width="1.5"/>
+  <polygon points="564,124 572,128 564,132" fill="#4D6BFE"/>
+
+  <!-- Top Right: Live LLM -->
+  <rect x="572" y="76" width="280" height="88" rx="6" fill="#FFFFFF" stroke="#4D6BFE" stroke-width="1.5"/>
+  <text x="588" y="102" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">Live 模式（已配 LLM_API_KEY）</text>
+  <text x="588" y="122" font-family="sans-serif" font-size="11" fill="#536471">原生 fetch 对接 OpenAI 兼容 SSE 流</text>
+  <text x="588" y="140" font-family="ui-monospace, monospace" font-size="10.5" fill="#4D6BFE">AbortSignal.any(client, 25s timeout)</text>
+  <text x="588" y="155" font-family="ui-monospace, monospace" font-size="10" fill="#8B949E">events: sources → delta → done(live)</text>
+
+  <!-- Arrow Guard -> Fallback -->
+  <line x1="510" y1="224" x2="564" y2="224" stroke="#536471" stroke-width="1.5"/>
+  <polygon points="564,220 572,224 564,228" fill="#536471"/>
+
+  <!-- Bottom Right: Local Fallback -->
+  <rect x="572" y="184" width="280" height="88" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="588" y="210" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">Fallback 模式（无 Key 自动降级）</text>
+  <text x="588" y="230" font-family="sans-serif" font-size="11" fill="#536471">content/ 本地切片 + 中英混合打分</text>
+  <text x="588" y="248" font-family="sans-serif" font-size="11" fill="#536471">显式标注「本地检索摘录，非大模型生成」</text>
+  <text x="588" y="263" font-family="ui-monospace, monospace" font-size="10" fill="#8B949E">events: sources → delta → done(fallback)</text>
+</svg>

@@ -16,6 +16,8 @@ draft: false
 
 ## 1. 统一 SSE 帧协议与双模式流式响应
 
+![AI Portfolio SSE 流式站内问答与双层降级限流架构图](/diagrams/portfolio-sse-rag-flow.svg)
+
 在 `src/app/api/chat/route.ts` 中，`/api/chat` 显式声明 `runtime = "nodejs"` 与 `dynamic = "force-dynamic"`，并在 `next.config.ts` 通过 `outputFileTracingIncludes` 将 `./content/**/*` 随 Serverless 函数一起打包，避免部署到 Vercel 后读不到本地 Markdown 语料。
 
 ### 1.1 四类标准 SSE 事件帧
@@ -65,4 +67,4 @@ const upstream = await fetch(endpoint, {
 
 - **滑动窗口与热缓存**：采用 `Ratelimit.slidingWindow(12, "1 m")` 与统一键前缀 `site:ratelimit:chat`，并开启实例内 `ephemeralCache: new Map()` 拦截短时间高频重复流量，降低免费层 Redis 命令消耗。
 - **双层自动降级**：未配置 `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` 时自动使用带过期键清理的本地滑动窗口；即使线上 Upstash 发生网络抖动，也仅输出不含任何密钥的简短 `console.warn` 并无感回退至内存限流，绝不抛出 HTTP 500。
-- **可观测响应头**：所有 `/api/chat` 响应均附带 `X-RateLimit-Limit`、`X-RateLimit-Remaining`、`X-RateLimit-Reset` 与 `X-RateLimit-Backend`（`upstash` 或 `memory`），超限时返回 `HTTP 429` 与 `Retry-After`；`/api/health` 同步暴露 `mode`、`rateLimit` 与 `indexedDocs`，上线后一条 `curl` 即可验收全链路状态。
+- **可观测响应头与当前部署态说明**：所有 `/api/chat` 响应均附带 `X-RateLimit-Limit`、`X-RateLimit-Remaining`、`X-RateLimit-Reset` 与 `X-RateLimit-Backend`（`upstash` 或 `memory`），超限时返回 `HTTP 429` 与 `Retry-After`；`/api/health` 同步暴露 `mode`、`rateLimit` 与 `indexedDocs`。线上公开演示环境在未配置外部 Redis 与模型密钥时，会如实对外显示 `rateLimit: "memory"` 与 `mode: "fallback"`，填入对应环境变量即可零改代码切入分布式限流与实时模型总结。

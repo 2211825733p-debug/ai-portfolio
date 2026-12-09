@@ -5,6 +5,9 @@ import { getAllArticles, type ArticleMeta } from "@/lib/content";
 export const metadata: Metadata = {
   title: "时间归档",
   description: "按年份倒序归档全部 AI 全栈与 AI 应用工程笔记。",
+  alternates: {
+    canonical: "/archive",
+  },
 };
 
 interface YearGroup {

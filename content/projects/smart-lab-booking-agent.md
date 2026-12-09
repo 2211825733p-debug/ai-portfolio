@@ -29,6 +29,8 @@ order: 1
 
 ## 2. 数据流与架构拆解
 
+![Smart Lab Booking Agent 两阶段 Nonce 确认门控与悲观行锁架构图](/diagrams/nonce-gate-flow.svg)
+
 系统采用前后端分离与三层服务架构（FastAPI + SQLAlchemy 2.0 + MySQL 8.0 + ChromaDB + Vue 3 / Nginx）：
 
 | 模块层 | 核心技术选型 | 关键职责与安全机制 |
@@ -54,6 +56,14 @@ with _store_lock:
         raise BusinessException(message="无权确认他人的待执行操作", code=403)
     _pending_actions.pop(action_id, None)
 ```
+
+### 真实运行界面与 30 秒 AI 预约演示
+
+![Smart Lab Booking Agent 30 秒真实 AI 预约与二次确认演示](/projects/smart-lab/ai-booking-demo.gif)
+
+![AI 智能助手流式对话与确认卡片真实界面](/projects/smart-lab/ai-agent-chat.png)
+
+![实验室管理与预约聚合数据看板真实界面](/projects/smart-lab/home-dashboard.png)
 
 ## 3. 关键踩坑与调优
 

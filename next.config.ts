@@ -2,11 +2,29 @@ import type { NextConfig } from "next";
 
 /**
  * 全站基础 HTTP 安全响应头：
- * - 防点击劫持（X-Frame-Options）
- * - 防 MIME 嗅探（X-Content-Type-Options）
+ * - Content-Security-Policy：限制脚本、样式、图片与请求目标仅限同源，禁止外站 iframe 嵌套
+ * - 防点击劫持（X-Frame-Options）、防 MIME 嗅探（X-Content-Type-Options）
  * - 控制跨站 Referrer 泄露与禁用无关浏览器硬件权限
  */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
 const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy,
+  },
   {
     key: "X-Frame-Options",
     value: "DENY",

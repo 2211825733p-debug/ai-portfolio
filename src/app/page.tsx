@@ -1,15 +1,138 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { HomeFeed } from "@/components/home/HomeFeed";
 import { siteConfig } from "@/config/site";
 import { getAllArticles, getAllNotes } from "@/lib/content";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
+
+// 首屏可验证事实条（严格对应真实仓库与线上运行状态，无虚构指标）
+const HERO_HIGHLIGHTS = [
+  {
+    label: "11 项 pytest · 3 路 CI 全绿",
+    detail: "Smart Lab Booking Agent v0.1.0",
+  },
+  {
+    label: "一次性 Nonce + 悲观行锁",
+    detail: "AI 写操作物理隔离与并发防超卖",
+  },
+  {
+    label: "SSE 中断 + 双层限流",
+    detail: "内存限流与可选 Upstash Redis 升级",
+  },
+] as const;
 
 export default async function HomePage() {
   const articles = getAllArticles();
   const notes = await getAllNotes();
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: siteConfig.title,
+        url: siteConfig.url,
+        description: siteConfig.description,
+        inLanguage: siteConfig.locale,
+      },
+      {
+        "@type": "Person",
+        name: siteConfig.author.name,
+        alternateName: siteConfig.author.handle,
+        jobTitle: siteConfig.hire.targetRole,
+        description: siteConfig.author.bio,
+        url: siteConfig.url,
+        sameAs: [siteConfig.author.github],
+      },
+    ],
+  };
+
   return (
     <div className="page-container-feed">
-      {/* 供屏幕阅读器与无障碍大纲识别的首页唯一一级主标题，视觉上保持顶部 Tab 极简 */}
-      <h1 className="sr-only">{siteConfig.title}</h1>
+      {/* 首页结构化数据：WebSite + Person */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* 首屏精简社论 Hero：3 秒建立定位、可验证事实与核心转化入口 */}
+      <header
+        className="pt-8 pb-6 sm:pt-10"
+        style={{ borderBottom: "1px solid var(--border-subtle)" }}
+      >
+        <div className="font-meta flex flex-wrap items-center gap-2 text-[11.5px]">
+          <span
+            className="inline-flex items-center gap-1.5 rounded px-2 py-0.5"
+            style={{
+              backgroundColor: "var(--accent-soft)",
+              color: "var(--accent)",
+            }}
+          >
+            <span
+              className="inline-block h-[5px] w-[5px] rounded-full"
+              style={{ backgroundColor: "var(--accent)" }}
+              aria-hidden="true"
+            />
+            <span>{siteConfig.hire.status} · {siteConfig.hire.targetRole}</span>
+          </span>
+        </div>
+
+        <h1 className="mt-3 text-[30px] leading-[1.18] sm:text-[38px]">
+          {siteConfig.author.name} · AI 全栈与 Agent 工程实践
+        </h1>
+
+        <p
+          className="mt-2.5 max-w-[60ch] text-[14.5px] leading-[1.72]"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          {siteConfig.author.bio}
+        </p>
+
+        {/* 3 项真实可查的核心工程事实 */}
+        <dl
+          className="mt-4 grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3"
+          style={{ borderTop: "1px solid var(--border-subtle)" }}
+        >
+          {HERO_HIGHLIGHTS.map((item) => (
+            <div key={item.label}>
+              <dt
+                className="font-meta text-[12px] font-medium"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {item.label}
+              </dt>
+              <dd
+                className="mt-0.5 text-[12px]"
+                style={{ color: "var(--text-muted)" }}
+              >
+                {item.detail}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* 核心转化按钮 */}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/projects"
+            className="btn-primary rounded-md px-3.5 py-1.5 text-[13px] font-medium"
+          >
+            查看作品集
+          </Link>
+          <Link
+            href="/hire"
+            className="btn-secondary rounded-md px-3.5 py-1.5 text-[13px] font-medium"
+          >
+            求职与 A4 简历
+          </Link>
+        </div>
+      </header>
+
       <HomeFeed articles={articles} notes={notes} />
     </div>
   );

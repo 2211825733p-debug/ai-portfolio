@@ -35,9 +35,25 @@ export async function generateMetadata({
     return { title: "未找到作品" };
   }
 
+  const canonicalPath = `/projects/${project.slug}`;
   return {
     title: project.title,
     description: project.summary,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "article",
+      locale: "zh_CN",
+      url: canonicalPath,
+      title: project.title,
+      description: project.summary,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.summary,
+    },
   };
 }
 
@@ -204,7 +220,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 <a
                   href={project.demoUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 transition-colors duration-150 hover:underline"
                   style={{ color: "var(--accent)" }}
                 >
@@ -229,7 +245,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 <a
                   href={project.releaseUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 transition-colors duration-150 hover:underline"
                   style={{ color: "var(--accent)" }}
                 >
@@ -254,7 +270,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 <a
                   href={project.repoUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 transition-colors duration-150 hover:text-[var(--accent)]"
                   style={{ color: "var(--text-primary)" }}
                 >

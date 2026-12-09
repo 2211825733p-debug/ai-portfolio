@@ -10,6 +10,9 @@ import { getFeaturedProjects } from "@/lib/content";
 export const metadata: Metadata = {
   title: "求职与简历",
   description: `${siteConfig.author.name} · ${siteConfig.hire.targetRole} 求职主页，包含代表工程作品、全栈技能矩阵与教育实践经历。`,
+  alternates: {
+    canonical: "/hire",
+  },
 };
 
 interface SkillGroup {
@@ -36,7 +39,7 @@ const SKILL_GROUPS: readonly SkillGroup[] = [
       "Python / FastAPI",
       "Node.js / Route Handlers",
       "SQLAlchemy 2.0 / MySQL",
-      "Upstash Redis 分布式限流",
+      "内存滑动窗口限流 + 可选 Upstash Redis 分布式升级",
       "RBAC / JWT token_version 实时撤销与悲观行锁",
       "Zod / Pydantic 校验",
     ],
@@ -87,7 +90,7 @@ const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
     organization: "独立工程站点 · Next.js 16 + TypeScript + Tailwind v4 + Upstash Redis",
     highlights: [
       "构建强类型本地 Markdown（gray-matter + Zod + Shiki 双主题）内容层与响应式冷中性社论界面，支持全局 Cmd+K 快捷检索与 Ask AI 站内引用问答。",
-      "基于 Web Standard ReadableStream + AbortSignal 实现可控中断 SSE 流式响应与无 Key 本地检索降级，并接入 Upstash Redis 滑动窗口分布式限流（含故障自动降级内存限流与 X-RateLimit-Backend 可观测响应头）。",
+      "基于 Web Standard ReadableStream + AbortSignal 实现可控中断 SSE 流式响应与无 Key 本地检索降级，支持滑动窗口内存限流与可选 Upstash Redis 分布式升级（通过 X-RateLimit-Backend 与 /api/health 实时可观测）。",
     ],
   },
 ] as const;

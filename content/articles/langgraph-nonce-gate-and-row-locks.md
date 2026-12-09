@@ -16,6 +16,8 @@ draft: false
 
 ## 1. AI 写操作为什么必须做两阶段 Nonce 门控
 
+![Smart Lab Booking Agent 两阶段 Nonce 确认门控与悲观行锁架构图](/diagrams/nonce-gate-flow.svg)
+
 如果直接把 `create_reservation` 暴露给 LangGraph Agent，即便 System Prompt 里写满“必须等用户二次确认后再调用”，一旦遇到提示词注入、多轮对话幻觉误判或客户端伪造历史消息，模型仍可能绕过真实用户直接修改 `reservations` 表。
 
 ### 1.1 物理隔离与一次性 Nonce 消费

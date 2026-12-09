@@ -272,7 +272,7 @@ export function Sidebar({
             <a
               href={siteConfig.author.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="sidebar-icon-btn"
               aria-label="GitHub 主页"
               title="GitHub"

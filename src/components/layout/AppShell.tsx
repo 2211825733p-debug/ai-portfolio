@@ -92,6 +92,11 @@ export function AppShell({ searchIndex, children }: AppShellProps) {
 
   return (
     <div className="app-shell">
+      {/* 键盘无障碍直达正文链接 */}
+      <a href="#main-content" className="skip-link">
+        跳至正文内容
+      </a>
+
       {/* 桌面端 248px 固定左侧栏 */}
       <aside className="app-sidebar-desktop" aria-label="站点侧边栏">
         <Sidebar
@@ -285,7 +290,49 @@ export function AppShell({ searchIndex, children }: AppShellProps) {
       </aside>
 
       {/* 主舞台：由各页面自行选择单栏 700px 或宽屏 680+200 双栏容器 */}
-      <main className="app-main main-stage">{children}</main>
+      <main id="main-content" tabIndex={-1} className="app-main main-stage">
+        <div className="main-stage-body">{children}</div>
+
+        {/* 克制 1px 细线页脚（打印简历时自动隐藏） */}
+        <footer className="site-footer no-print">
+          <div className="font-meta flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[11.5px]">
+            <span style={{ color: "var(--text-muted)" }}>
+              © 2026 {siteConfig.author.name} · {siteConfig.author.handle}
+            </span>
+            <div
+              className="flex flex-wrap items-center gap-x-4 gap-y-1"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <Link
+                href="/hire"
+                className="transition-colors duration-150 hover:text-[var(--accent)]"
+              >
+                求职与简历
+              </Link>
+              <a
+                href="/rss.xml"
+                className="transition-colors duration-150 hover:text-[var(--accent)]"
+              >
+                RSS
+              </a>
+              <a
+                href="/sitemap.xml"
+                className="transition-colors duration-150 hover:text-[var(--accent)]"
+              >
+                Sitemap
+              </a>
+              <a
+                href={siteConfig.author.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors duration-150 hover:text-[var(--accent)]"
+              >
+                GitHub
+              </a>
+            </div>
+          </div>
+        </footer>
+      </main>
 
       {/* 全局 Cmd+K 检索与 Ask AI 面板 */}
       <CommandPalette

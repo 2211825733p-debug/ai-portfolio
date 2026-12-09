@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-labelledby="title-nonce desc-nonce">
+  <title id="title-nonce">Smart Lab Booking Agent 两阶段 Nonce 确认门控与悲观行锁流程</title>
+  <desc id="desc-nonce">展示用户通过 Vue 3 与 LangGraph 发起预约草案、服务端生成 5 分钟一次性 Nonce，以及用户显式确认后按 labs 到 equipments 到 reservations 升序加悲观行锁落库的架构图。</desc>
+  <rect width="880" height="340" fill="#F7F8FA" rx="8"/>
+  <rect x="0.5" y="0.5" width="879" height="339" fill="none" stroke="#CBD5E1" rx="8"/>
+
+  <!-- Header -->
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#536471" letter-spacing="0.06em">ARCHITECTURE · TWO-STAGE NONCE GATE &amp; PESSIMISTIC ROW LOCK</text>
+  <line x1="28" y1="48" x2="852" y2="48" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Phase 1 Label -->
+  <rect x="28" y="64" width="170" height="22" rx="4" fill="#EEF1F5" stroke="#CBD5E1"/>
+  <text x="40" y="79" font-family="ui-monospace, monospace" font-size="11" fill="#0F1419">STAGE 1 · AI DRAFT ONLY</text>
+
+  <!-- Node 1: Vue 3 -->
+  <rect x="28" y="100" width="168" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="44" y="126" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">Vue 3 + SSE 前端</text>
+  <text x="44" y="146" font-family="sans-serif" font-size="11" fill="#536471">自然语言提问 / 预约意图</text>
+  <text x="44" y="162" font-family="ui-monospace, monospace" font-size="10.5" fill="#8B949E">DOMPurify · Nginx Proxy</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="196" y1="136" x2="246" y2="136" stroke="#536471" stroke-width="1.5"/>
+  <polygon points="246,132 254,136 246,140" fill="#536471"/>
+
+  <!-- Node 2: FastAPI + LangGraph -->
+  <rect x="254" y="100" width="218" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="270" y="126" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">FastAPI + LangGraph</text>
+  <text x="270" y="146" font-family="sans-serif" font-size="11" fill="#536471">ChromaDB/BGE RAG + 7 短连接工具</text>
+  <text x="270" y="162" font-family="ui-monospace, monospace" font-size="10.5" fill="#4D6BFE">禁止直接写 reservations 表</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="472" y1="136" x2="522" y2="136" stroke="#536471" stroke-width="1.5"/>
+  <polygon points="522,132 530,136 522,140" fill="#536471"/>
+
+  <!-- Node 3: Pending Nonce Store -->
+  <rect x="530" y="100" width="322" height="72" rx="6" fill="#FFFFFF" stroke="#4D6BFE" stroke-width="1.5"/>
+  <text x="546" y="126" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">服务端一次性 Nonce 待确认单</text>
+  <text x="546" y="146" font-family="ui-monospace, monospace" font-size="11" fill="#536471">action_id = token_urlsafe(24) · TTL 300s</text>
+  <text x="546" y="162" font-family="sans-serif" font-size="11" fill="#4D6BFE">绑定 user_id，返回确认卡片等待人工点击</text>
+
+  <!-- Divider -->
+  <line x1="28" y1="194" x2="852" y2="194" stroke="#E5E7EB" stroke-dasharray="4 4"/>
+
+  <!-- Phase 2 Label -->
+  <rect x="28" y="208" width="236" height="22" rx="4" fill="rgba(77,107,254,0.08)" stroke="#4D6BFE"/>
+  <text x="40" y="223" font-family="ui-monospace, monospace" font-size="11" fill="#4D6BFE">STAGE 2 · EXPLICIT USER CONFIRM</text>
+
+  <!-- Node 4: User Clicks Confirm -->
+  <rect x="28" y="244" width="236" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="44" y="270" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">用户显式点击「确认执行」</text>
+  <text x="44" y="290" font-family="ui-monospace, monospace" font-size="10.5" fill="#536471">POST /api/ai/actions/{id}/confirm</text>
+  <text x="44" y="306" font-family="sans-serif" font-size="11" fill="#8B949E">重验 JWT + token_version 实时撤销</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="264" y1="280" x2="314" y2="280" stroke="#4D6BFE" stroke-width="1.5"/>
+  <polygon points="314,276 322,280 314,284" fill="#4D6BFE"/>
+
+  <!-- Node 5: Atomic Check & Pop -->
+  <rect x="322" y="244" width="228" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="338" y="270" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">先验归属人再原子消费</text>
+  <text x="338" y="290" font-family="ui-monospace, monospace" font-size="10.5" fill="#536471">user_id 校验 → pop(action_id)</text>
+  <text x="338" y="306" font-family="sans-serif" font-size="11" fill="#8B949E">防越权消费 · 重复点击直接 404</text>
+
+  <!-- Arrow 5 -> 6 -->
+  <line x1="550" y1="280" x2="600" y2="280" stroke="#4D6BFE" stroke-width="1.5"/>
+  <polygon points="600,276 608,280 600,284" fill="#4D6BFE"/>
+
+  <!-- Node 6: MySQL Row Lock -->
+  <rect x="608" y="244" width="244" height="72" rx="6" fill="#FFFFFF" stroke="#0F1419" stroke-width="1.5"/>
+  <text x="624" y="270" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F1419">MySQL 8.0 升序悲观行锁落库</text>
+  <text x="624" y="290" font-family="ui-monospace, monospace" font-size="10.5" fill="#536471">labs → equipments → reservations</text>
+  <text x="624" y="306" font-family="sans-serif" font-size="11" fill="#536471">[s1, e1) 互斥检测 · 防死锁超卖</text>
+</svg>

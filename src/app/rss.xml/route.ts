@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { getAllArticles } from "@/lib/content";
+import { getAllArticles, getArticleBySlug } from "@/lib/content";
 
 function escapeXml(value: string): string {
   return value
@@ -14,15 +14,25 @@ function wrapCdata(value: string): string {
   return `<![CDATA[${value.replace(/\]\]>/g, "]]]]><![CDATA[>")}]]>`;
 }
 
-export function GET() {
+/**
+ * 生成标准 RSS 2.0 XML，并通过 content:encoded 输出完整编译后正文 HTML
+ */
+export async function GET() {
   const baseUrl = (process.env.SITE_URL || siteConfig.url).replace(/\/+$/, "");
   const articles = getAllArticles();
   const latestPubDate = articles[0]
     ? new Date(`${articles[0].pubDate}T00:00:00Z`).toUTCString()
     : new Date().toUTCString();
 
-  const itemsXml = articles
-    .map((article) => {
+  const detailedItems = await Promise.all(
+    articles.map(async (article) => {
+      const detail = await getArticleBySlug(article.slug);
+      return { article, html: detail?.html ?? "" };
+    })
+  );
+
+  const itemsXml = detailedItems
+    .map(({ article, html }) => {
       const link = `${baseUrl}/articles/${article.slug}`;
       const pubDate = new Date(`${article.pubDate}T00:00:00Z`).toUTCString();
       const categories = article.tags
@@ -36,6 +46,7 @@ export function GET() {
         `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
         `      <pubDate>${escapeXml(pubDate)}</pubDate>`,
         `      <description>${wrapCdata(article.description)}</description>`,
+        html ? `      <content:encoded>${wrapCdata(html)}</content:encoded>` : "",
         categories,
         "    </item>",
       ]
@@ -46,7 +57,7 @@ export function GET() {
 
   const xml = [
     `<?xml version="1.0" encoding="UTF-8"?>`,
-    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">`,
+    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">`,
     `  <channel>`,
     `    <title>${escapeXml(siteConfig.title)}</title>`,
     `    <link>${escapeXml(baseUrl)}</link>`,

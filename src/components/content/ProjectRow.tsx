@@ -109,7 +109,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
             <a
               href={project.demoUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 transition-colors duration-150 [transition-timing-function:var(--ease-editorial)] hover:text-[var(--accent)]"
               style={{ color: "var(--text-secondary)" }}
             >
@@ -134,7 +134,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
             <a
               href={project.releaseUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 transition-colors duration-150 [transition-timing-function:var(--ease-editorial)] hover:text-[var(--accent)]"
               style={{ color: "var(--text-secondary)" }}
             >
@@ -159,7 +159,7 @@ export function ProjectRow({ project }: ProjectRowProps) {
             <a
               href={project.repoUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 transition-colors duration-150 [transition-timing-function:var(--ease-editorial)] hover:text-[var(--accent)]"
               style={{ color: "var(--text-secondary)" }}
             >

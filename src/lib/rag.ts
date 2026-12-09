@@ -17,7 +17,8 @@ export interface RetrievedChunk extends RagChunk {
 
 const MIN_CHUNK_CHARS = 350;
 const MAX_CHUNK_CHARS = 500;
-const MAX_CHUNKS_PER_DOC = 2;
+/** 每个文档在 Top-K 引用中仅保留得分最高的 1 条切片，避免 sources 出现重复文档标题 */
+const MAX_CHUNKS_PER_DOC = 1;
 
 const CJK_STOP_BIGRAMS = new Set([
   "一下",

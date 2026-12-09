@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "作品集",
   description:
     "AI 全栈与 AI 应用真实工程作品集：包含 Smart Lab Booking Agent 与本站 AI Portfolio & Ask AI 的源码、发布页与架构复盘。",
+  alternates: {
+    canonical: "/projects",
+  },
 };
 
 export default function ProjectsPage() {

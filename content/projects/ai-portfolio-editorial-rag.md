@@ -1,6 +1,6 @@
 ---
 title: AI Portfolio & Ask AI · 个人技术站与站内流式问答系统
-summary: 基于 Next.js 16 App Router 与 Tailwind CSS v4 构建的个人工程站，集成强类型 Markdown 管线、全局检索面板、可控中断 SSE 站内问答与 Upstash Redis 双层降级限流。
+summary: 基于 Next.js 16 App Router 与 Tailwind CSS v4 构建的个人工程站，集成强类型 Markdown 管线、全局检索面板、可控中断 SSE 站内问答以及「内存限流 + 可选 Upstash Redis 分布式升级」架构。
 category: app
 status: live
 year: "2026-12"
@@ -8,8 +8,8 @@ stack:
   - Next.js
   - TypeScript
   - Tailwind v4
-  - Upstash Redis
-metric: 全站 14+ 静态预渲染路由 · 标准 SSE + AbortSignal 端到端中断 · Upstash/内存双层限流降级
+  - SSE / Redis
+metric: 全站 15 静态预渲染路由 · 标准 SSE + AbortSignal 中断 · 内存/Upstash 双层可观测限流
 featured: true
 demoUrl: https://ai-portfolio-azure-eight.vercel.app
 order: 2
@@ -24,6 +24,8 @@ order: 2
 - **Serverless 安全边界**：接口必须具备同源防盗刷、16 KB 请求体上限、Zod 输入校验与跨实例限流（支持 Upstash Redis 故障自动降级至内存滑动窗口）。
 
 ## 2. 数据流与架构拆解
+
+![AI Portfolio SSE 流式站内问答与双层降级限流架构图](/diagrams/portfolio-sse-rag-flow.svg)
 
 整站按 Server Components 优先与 Node.js Route Handlers 分层设计：
 

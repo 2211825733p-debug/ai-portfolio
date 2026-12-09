@@ -44,7 +44,10 @@ export const projectSchema = z.object({
   stack: z.array(z.string().trim().min(1)).min(1).max(4),
   metric: z.string().trim().min(1, "metric 不能为空"),
   featured: z.boolean().default(false),
+  /** 仅当存在真实可访问的在线运行站点时填写 */
   demoUrl: z.string().trim().url().optional(),
+  /** 版本发布页链接（如 GitHub Releases），与在线演示严格区分 */
+  releaseUrl: z.string().trim().url().optional(),
   repoUrl: z.string().trim().url().optional(),
   order: z.number().int().default(99),
 });
@@ -100,6 +103,7 @@ export interface ProjectMeta {
   metric: string;
   featured: boolean;
   demoUrl?: string;
+  releaseUrl?: string;
   repoUrl?: string;
   order: number;
 }
@@ -224,6 +228,7 @@ function parseProjectEntries(): Array<{ meta: ProjectMeta; body: string }> {
       metric: data.metric,
       featured: data.featured,
       demoUrl: data.demoUrl,
+      releaseUrl: data.releaseUrl,
       repoUrl: data.repoUrl,
       order: data.order,
     };

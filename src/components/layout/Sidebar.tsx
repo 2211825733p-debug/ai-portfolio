@@ -2,9 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { siteConfig, type NavItem } from "@/config/site";
 
 export type ThemeMode = "light" | "dark";
+
+const subscribeNoop = () => () => {};
+
+/**
+ * 按客户端运行平台返回对应快捷键标签（macOS/iOS 显示 ⌘K，Windows/Linux 显示 Ctrl+K）
+ */
+function getShortcutSnapshot(): string {
+  if (typeof navigator === "undefined") {
+    return "Ctrl+K";
+  }
+  const platform =
+    (navigator as Navigator & { userAgentData?: { platform?: string } })
+      .userAgentData?.platform ||
+    navigator.platform ||
+    navigator.userAgent;
+  return /mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : "Ctrl+K";
+}
+
+function getServerShortcutSnapshot(): string {
+  return "Ctrl+K";
+}
 
 interface SidebarProps {
   theme: ThemeMode;
@@ -96,6 +118,11 @@ export function Sidebar({
   onNavigate,
 }: SidebarProps) {
   const pathname = usePathname();
+  const shortcutLabel = useSyncExternalStore(
+    subscribeNoop,
+    getShortcutSnapshot,
+    getServerShortcutSnapshot
+  );
 
   const isRouteActive = (href: string) => {
     if (href === "/") {
@@ -236,7 +263,7 @@ export function Sidebar({
               color: "var(--text-muted)",
             }}
           >
-            ⌘K
+            {shortcutLabel}
           </kbd>
         </button>
 

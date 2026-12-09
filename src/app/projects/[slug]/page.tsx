@@ -208,7 +208,32 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   className="inline-flex items-center gap-1 transition-colors duration-150 hover:underline"
                   style={{ color: "var(--accent)" }}
                 >
-                  <span>在线演示 (Demo)</span>
+                  <span>在线演示</span>
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
+                </a>
+              )}
+              {project.releaseUrl && (
+                <a
+                  href={project.releaseUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 transition-colors duration-150 hover:underline"
+                  style={{ color: "var(--accent)" }}
+                >
+                  <span>版本发布页 (Release)</span>
                   <svg
                     width="12"
                     height="12"
@@ -250,7 +275,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   </svg>
                 </a>
               )}
-              {!project.demoUrl && !project.repoUrl && (
+              {!project.demoUrl && !project.releaseUrl && !project.repoUrl && (
                 <span style={{ color: "var(--text-muted)" }}>内部项目文档</span>
               )}
             </dd>

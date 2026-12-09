@@ -113,7 +113,32 @@ export function ProjectRow({ project }: ProjectRowProps) {
               className="inline-flex items-center gap-1 transition-colors duration-150 [transition-timing-function:var(--ease-editorial)] hover:text-[var(--accent)]"
               style={{ color: "var(--text-secondary)" }}
             >
-              <span>Demo</span>
+              <span>在线演示</span>
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          )}
+          {project.releaseUrl && (
+            <a
+              href={project.releaseUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 transition-colors duration-150 [transition-timing-function:var(--ease-editorial)] hover:text-[var(--accent)]"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <span>GitHub Release</span>
               <svg
                 width="11"
                 height="11"

@@ -145,7 +145,7 @@ function buildFallbackAnswer(prompt: string, chunks: RetrievedChunk[]): string {
   }
 
   if (chunks.length > 0) {
-    lines.push("基于站内已索引内容，检索到以下最相关记录：");
+    lines.push("基于站内已索引文档，匹配到以下原文片段（本地检索，非大模型生成）：");
     for (const chunk of chunks) {
       const compact = chunk.snippet
         .replace(/\n+/g, " ")
@@ -164,7 +164,7 @@ function buildFallbackAnswer(prompt: string, chunks: RetrievedChunk[]): string {
   }
 
   lines.push(
-    "\n提示：当前为本地检索降级模式，配置 LLM_API_KEY 后可启用大模型总结。"
+    "\n说明：当前为本地检索降级模式（服务端未配置 LLM_API_KEY），以上为原文片段摘录而非大模型总结。"
   );
 
   return lines.join("\n");

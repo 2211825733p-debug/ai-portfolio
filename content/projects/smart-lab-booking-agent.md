@@ -11,7 +11,7 @@ stack:
   - Vue 3
 metric: 11 项并发/安全 pytest 全通过 · 3 路 GitHub Actions CI 全绿 · 一次性 Nonce 零直写门控
 featured: true
-demoUrl: https://github.com/2211825733p-debug/smart-lab-booking-agent/releases/tag/v0.1.0
+releaseUrl: https://github.com/2211825733p-debug/smart-lab-booking-agent/releases/tag/v0.1.0
 repoUrl: https://github.com/2211825733p-debug/smart-lab-booking-agent
 order: 1
 ---

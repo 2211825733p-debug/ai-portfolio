@@ -83,6 +83,7 @@ export function CommandPalette({
   const [sources, setSources] = useState<ChatSource[]>([]);
   const [history, setHistory] = useState<ChatTurn[]>([]);
   const [aiStatus, setAiStatus] = useState<AiStatus>("idle");
+  const [serviceMode, setServiceMode] = useState<"live" | "fallback" | null>(null);
   const [aiMode, setAiMode] = useState<"live" | "fallback" | null>(null);
   const [aiModel, setAiModel] = useState<string>("");
   const [ttftMs, setTtftMs] = useState<number | null>(null);
@@ -125,6 +126,28 @@ export function CommandPalette({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [open, mode]);
+
+  // 打开面板进入 Ask AI 时探测 /api/health，提前准确展示当前是模型模式还是本地检索降级模式
+  useEffect(() => {
+    if (!open || mode !== "ai" || serviceMode !== null) return;
+    let cancelled = false;
+
+    void fetch("/api/health", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { mode?: unknown } | null) => {
+        if (cancelled || !data) return;
+        if (data.mode === "live" || data.mode === "fallback") {
+          setServiceMode(data.mode);
+        }
+      })
+      .catch(() => {
+        // 探测失败时静默忽略，待实际提问返回 done 帧再同步状态
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mode, serviceMode]);
 
   // 组件卸载时中止进行中的流
   useEffect(() => {
@@ -297,7 +320,9 @@ export function CommandPalette({
                 model?: string;
               };
               receivedDone = true;
-              setAiMode(doneObj.mode ?? "fallback");
+              const resolvedMode = doneObj.mode ?? "fallback";
+              setAiMode(resolvedMode);
+              setServiceMode(resolvedMode);
               setAiModel(doneObj.model ?? "");
               setTotalMs(
                 typeof doneObj.latencyMs === "number"
@@ -822,8 +847,26 @@ export function CommandPalette({
             </div>
           </>
         ) : (
-          /* 模式 B：Ask AI 站内流式问答 */
+          /* 模式 B：Ask AI 站内流式问答（区分模型模式与本地检索降级模式） */
           <div className="flex min-h-0 flex-1 flex-col">
+            {(aiMode === "fallback" ||
+              (aiMode === null && serviceMode === "fallback")) && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[12px]"
+                style={{
+                  backgroundColor: "var(--bg-code)",
+                  borderBottom: "1px solid var(--border-subtle)",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                <span>
+                  当前处于<strong style={{ color: "var(--text-primary)" }}>本地检索模式</strong>
+                  （未启用大模型总结），直接返回站内原文匹配片段与可点击引用，非 AI 生成内容。
+                </span>
+              </div>
+            )}
+
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -838,7 +881,11 @@ export function CommandPalette({
                 value={aiInput}
                 onChange={(event) => setAiInput(event.target.value)}
                 disabled={aiStatus === "streaming"}
-                placeholder="输入问题，基于站内文章与作品复盘流式回答..."
+                placeholder={
+                  (aiMode ?? serviceMode) === "fallback"
+                    ? "输入关键词或问题，检索站内匹配片段与引用..."
+                    : "输入问题，基于站内文章与作品复盘流式总结..."
+                }
                 className="w-full bg-transparent text-[14px] outline-none"
                 style={{ color: "var(--text-primary)" }}
               />
@@ -849,7 +896,7 @@ export function CommandPalette({
                   onClick={stopGeneration}
                   className="btn-secondary shrink-0 rounded px-3 py-1.5 text-[12.5px] font-medium"
                 >
-                  停止生成
+                  {(aiMode ?? serviceMode) === "fallback" ? "停止输出" : "停止生成"}
                 </button>
               ) : (
                 <button
@@ -857,7 +904,7 @@ export function CommandPalette({
                   disabled={!aiInput.trim()}
                   className="btn-primary shrink-0 rounded px-3 py-1.5 text-[12.5px] font-medium"
                 >
-                  提问
+                  {(aiMode ?? serviceMode) === "fallback" ? "检索" : "提问"}
                 </button>
               )}
             </form>
@@ -965,20 +1012,37 @@ export function CommandPalette({
                     </div>
                   )}
 
-                  {/* 实时流式回答正文（支持 [1]/[2] 可点击角标） */}
+                  {/* 实时流式回答或本地检索摘录正文（支持 [1]/[2] 可点击角标） */}
                   {answer ? (
-                    <div
-                      className="whitespace-pre-wrap text-[14px] leading-[1.78]"
-                      style={{ color: "var(--text-primary)" }}
-                    >
-                      {renderCitedAnswer(answer)}
+                    <div className="space-y-2">
+                      <p
+                        className="font-meta text-[11px]"
+                        style={{
+                          color:
+                            (aiMode ?? serviceMode) === "live"
+                              ? "var(--accent)"
+                              : "var(--text-muted)",
+                        }}
+                      >
+                        {(aiMode ?? serviceMode) === "live"
+                          ? "模型总结 · 基于站内引用"
+                          : "本地检索摘录 · 非大模型生成"}
+                      </p>
+                      <div
+                        className="whitespace-pre-wrap text-[14px] leading-[1.78]"
+                        style={{ color: "var(--text-primary)" }}
+                      >
+                        {renderCitedAnswer(answer)}
+                      </div>
                     </div>
                   ) : aiStatus === "streaming" ? (
                     <p
                       className="font-meta text-[12.5px]"
                       style={{ color: "var(--text-muted)" }}
                     >
-                      正在检索站内文档并生成流式回答...
+                      {(aiMode ?? serviceMode) === "fallback"
+                        ? "正在检索站内文档并整理匹配片段..."
+                        : "正在检索站内文档并生成模型总结..."}
                     </p>
                   ) : null}
 
@@ -1045,20 +1109,26 @@ export function CommandPalette({
                 <span
                   style={{
                     color:
-                      aiMode === "live"
+                      (aiMode ?? serviceMode) === "live"
                         ? "var(--accent)"
                         : "var(--text-secondary)",
                   }}
                 >
                   {aiMode === "live"
-                    ? "LIVE"
+                    ? "LIVE · LLM"
                     : aiMode === "fallback"
-                      ? "LOCAL FALLBACK"
+                      ? "LOCAL FALLBACK · 本地检索"
                       : aiStatus === "streaming"
-                        ? "STREAMING"
+                        ? serviceMode === "fallback"
+                          ? "LOCAL FALLBACK · 检索中"
+                          : "STREAMING"
                         : aiStatus === "aborted"
                           ? "STOPPED"
-                          : "READY"}
+                          : serviceMode === "fallback"
+                            ? "LOCAL FALLBACK · 本地检索"
+                            : serviceMode === "live"
+                              ? "LIVE · READY"
+                              : "READY"}
                 </span>
                 {aiModel && (
                   <>

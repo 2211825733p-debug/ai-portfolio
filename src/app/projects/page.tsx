@@ -5,7 +5,7 @@ import { getAllProjects } from "@/lib/content";
 export const metadata: Metadata = {
   title: "作品集",
   description:
-    "AI 全栈与 AI 应用真实开源工程作品集：包含 Smart Lab Booking Agent 等可验证源码、测试与架构复盘。",
+    "AI 全栈与 AI 应用真实工程作品集：包含 Smart Lab Booking Agent 与本站 AI Portfolio & Ask AI 的源码、发布页与架构复盘。",
 };
 
 export default function ProjectsPage() {

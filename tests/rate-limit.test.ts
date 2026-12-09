@@ -41,3 +41,25 @@ test("未配置 Upstash 环境变量时自动降级为 memory 滑动窗口并在
   assert.ok(blocked.retryAfter >= 1);
   assert.equal(blocked.backend, "memory");
 });
+
+test("兼容 Vercel Storage 默认注入的 KV_REST_API_URL / KV_REST_API_TOKEN 环境变量", () => {
+  const prevUrl = process.env.KV_REST_API_URL;
+  const prevToken = process.env.KV_REST_API_TOKEN;
+  try {
+    process.env.KV_REST_API_URL = "https://example-upstash.upstash.io";
+    process.env.KV_REST_API_TOKEN = "dummy-token-for-unit-test";
+    assert.equal(getRateLimitBackend(), "upstash");
+  } finally {
+    if (prevUrl === undefined) {
+      delete process.env.KV_REST_API_URL;
+    } else {
+      process.env.KV_REST_API_URL = prevUrl;
+    }
+    if (prevToken === undefined) {
+      delete process.env.KV_REST_API_TOKEN;
+    } else {
+      process.env.KV_REST_API_TOKEN = prevToken;
+    }
+  }
+  assert.equal(getRateLimitBackend(), "memory");
+});
